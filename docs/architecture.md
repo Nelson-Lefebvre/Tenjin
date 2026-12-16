@@ -7,20 +7,73 @@
 Un agent qui utilise Windows à la place de l'utilisateur, **vite**, avec l'abonnement ou le modèle local qu'il a déjà. La vitesse vient des appels au modèle qu'on évite, pas d'un modèle plus gros.
 
 - **Visé :** une tâche déjà faite se refait sans modèle ; une tâche nouvelle demande un ou deux appels.
-- **Pas visé en v1 :** la voix, macOS et Linux, plusieurs agents à la fois, les jeux.
+- **Pas visé en v1 :** la voix, le suivi des yeux, macOS et Linux, les jeux.
 - **Échec, même si tout marche :** un clic dangereux sans accord, ou tant de questions que l'utilisateur dit oui sans lire.
 
 ## Approches comparées
 
 | | Principe | Pour | Contre |
 |---|---|---|---|
-| **A, choisie** | Tenjin est un serveur MCP ; Claude Code ou un modèle local s'en sert | Abonnement de l'utilisateur, peu de code, testé 6 fois sur 6 | Interface à faire à part |
+| **A, choisie** | Un moteur local, deux entrées : le corbeau avec Ollama, et un serveur MCP pour Claude Code ou Codex | Abonnement de l'utilisateur, testé 6 fois sur 6 côté MCP | Deux entrées à tenir |
 | B | Appli autonome avec sa propre boucle | Tout contrôler | Refaire ce que l'agent fait déjà |
 | C | Plateforme complète, extensions, base vectorielle | Ambitieuse | Hors de portée d'une personne |
 
 Au choix A s'ajoute le **rejeu de recettes**, qui marche aussi sans agent.
 
-**Pourquoi ne pas reprendre un clone existant ?** [Freefall](https://github.com/walidboulanouar/freefall) (MIT, créé le 15 décembre 2026) fait déjà beaucoup : voix, modes, serveur MCP, gardes. Il vise d'abord macOS. Son client Windows est un aperçu : le mode qui pilote la vraie souris y est refusé, et ses auteurs disent que cette partie n'a pas encore tourné sur un vrai bureau. Tenjin n'a de sens que s'il fait mieux sur trois points : **Windows d'abord, visée locale, recettes sans modèle**. Sa licence permet de réutiliser son code en gardant la mention d'origine. À réévaluer avant l’étape 5, le corbeau.
+**Pourquoi ne pas reprendre un clone existant ?** Les deux plus proches, regardés le 16 décembre 2026 :
+
+| | [Freefall](https://github.com/walidboulanouar/freefall) 0.2.0 | [DeskDive](https://github.com/lymvista/DeskDive) 0.2.0 |
+|---|---|---|
+| Licence | MIT | MIT ou Apache-2.0 |
+| Sous Windows | Aperçu ; la vraie souris est refusée | Se lance, diagnostic correct ; tâches non essayées |
+| Comment il voit | Accessibilité et image | Image seulement, aucun code d'accessibilité trouvé |
+| À reprendre | Plusieurs actions envoyées d'un coup, liste de mots dangereux en dix langues | Pastille exclue de ses propres captures, vérification après l'action |
+| À ne pas refaire | Texte tapé deux fois puis « réussi » (1 essai sur 4) ; « ne l'envoie pas » bloque toute la tâche | À essayer |
+
+Tenjin n'a de sens que s'il fait mieux sur ces points : **Windows d'abord, vérification réelle de chaque action, visée locale, recettes sans modèle**. Du code peut être repris en gardant la mention d'origine.
+
+## L'expérience
+
+**Le corbeau remplace le texte de réflexion.** On ne lit pas un raisonnement qui défile : la pose dit l'état, une bulle dit une phrase.
+
+- **Appeler :** un raccourci ouvre un champ de texte sous le corbeau. Rien d'autre à l'écran au repos.
+- **Suivre :** le corbeau se pose à côté de l'élément sur lequel il agit. La souris de l'utilisateur ne bouge pas quand l'appli l'accepte.
+- **Accepter :** la question s'affiche à côté du bouton concerné, avec le contenu exact : « Envoyer à marie@… ? ». Interdire une action (« ne l'envoie pas ») la ferme, sans bloquer le reste.
+- **Arrêter :** clic sur le corbeau ou double Échap.
+- **Finir :** il annonce ce qu'il a **relu à l'écran**, pas ce que le modèle affirme.
+
+## Faire plusieurs choses à la fois
+
+Une tâche par fenêtre. Lire plusieurs fenêtres et agir en arrière-plan se fait en parallèle. La souris et le clavier réels sont uniques : une seule tâche les prend à la fois.
+
+Le modèle local, lui, **ne gagne rien** au parallélisme. Mesuré avec qwen3.5:9b sur une RTX 4090 pour portable : 1,1 s pour une image, 2 s pour deux, 4 s pour quatre. Les demandes y font donc la queue. En ligne, l'offre d'Ollama accepte 3 demandes à la fois.
+
+## Regarder en continu
+
+Skydive reçoit la vidéo de l'écran. Sans modèle vidéo ouvert équivalent, Tenjin envoie **seulement la zone qui vient de changer** :
+
+| Ce que le modèle local regarde | Temps | Jetons |
+|---|---|---|
+| Écran 1920×1080 entier | 1 045 ms | 2 068 |
+| Moitié de la taille | 327 ms | 538 |
+| Zone de 640×400 | 187 ms | 268 |
+| Zone de 320×200 | 150 ms | 88 |
+
+Soit environ 5 regards par seconde, et aucun quand rien ne bouge. Médiane de 5 essais, question oui ou non. Usages : « préviens-moi quand l'export est fini », « clique dès que le bouton apparaît ».
+
+## Chercher dans les documents
+
+Windows tient déjà un index du contenu des fichiers. Essai sur une vraie machine : environ 300 000 éléments, réponse en 0,4 à 0,9 s, rien à installer. Tenjin s'en sert, lit les meilleurs documents et répond **en citant le fichier**.
+
+- L'index trouve des mots, pas des idées : une phrase entière a donné 0 résultat. Le modèle la découpe d'abord en mots et synonymes.
+- Une base vectorielle ne s'ajoute que si cela ne suffit pas, mesure à l'appui.
+- Par défaut, les documents ne sont lus que par un modèle local. Les envoyer en ligne demande un accord.
+
+## Comprendre l'utilisateur
+
+Du plus sûr au plus flou : ce qu'il écrit, le texte sélectionné, la fenêtre active, l'élément sous la souris, ses recettes, un fichier de préférences **lisible et modifiable**. Pas d'enregistrement permanent de l'écran, pas de lecture du presse-papiers.
+
+**Suivi des yeux : expérience pour la fin, coupée par défaut.** Une webcam se trompe d'environ [2,3 cm](https://arxiv.org/html/2508.19544v1) (chiffre des auteurs, sur téléphones et tablettes), plus large qu'un bouton. Elle ne peut donc pas viser. Elle peut dire quelle partie de l'écran est regardée, pour comprendre « résume ça ». La souris et la sélection le font déjà sans caméra : le regard n'est gardé que s'il fait mieux. Images traitées sur place, jamais enregistrées.
 
 ## Vue d'ensemble
 
@@ -161,6 +214,16 @@ Du code fixe, dans Tenjin. Le modèle propose, les gardes décident.
 
 **Périmètre.** Tenjin n'agit que dans la fenêtre de la tâche. Sa propre fenêtre d'accord est interdite au pilote, pour que l'agent ne puisse pas s'approuver lui-même.
 
+## Modèles et abonnements
+
+| Choix | Comment | Coût |
+|---|---|---|
+| **Ollama local**, par défaut | Corbeau, modèle qui lit les images | Gratuit |
+| **Ollama en ligne** | Même code, même adresse locale, modèle plus gros | [20 $/mois, 60 $ d'usage inclus](https://ollama.com/pricing), ou à l'usage |
+| **Claude Code, Codex** | L'utilisateur y branche Tenjin par MCP | Son abonnement |
+
+Le corbeau **ne se connecte pas lui-même à un compte Claude** : Anthropic [n'autorise pas](https://code.claude.com/docs/en/legal-and-compliance) une appli tierce à faire passer ses demandes par l'abonnement de ses utilisateurs. Le branchement MCP laisse Claude Code faire ses propres appels.
+
 ## Brancher l'agent
 
 Quatre outils, pas soixante-trois : `regarder`, `agir`, `recettes`, `lancer`. Petit vocabulaire, donc utilisable par un modèle local.
@@ -177,6 +240,8 @@ Une petite fenêtre transparente, au-dessus des autres, qui laisse passer les cl
 |---|---|
 | Au repos / à l'écoute | sommeil / attentif |
 | Lit l'écran / réfléchit | lecture / ampoule |
+| Cherche dans les documents | livre |
+| Passe d'une appli à l'autre | vol |
 | Agit | ordinateur ou curseur |
 | Demande / alerte | question / alerte |
 | Réussi / en pause | étoiles / de dos |
@@ -200,21 +265,21 @@ Tout reste sur la machine, sauf ce que l'agent reçoit : avec Claude ou ChatGPT,
 
 ## Étapes
 
-1. **Voir et viser** : capture, zone changée, trois méthodes de visée, clic téléporté, gardes 3 et 4. Holo-3.1-0.8B quand le texte refuse.
-2. **Recettes** sur le Bloc-notes et l'Explorateur : apprendre d'une exécution, rejouer, refuser.
-3. **Applis aveugles** : recette par image de bout en bout dans la fenêtre jetable, puis dans Discord sur un salon privé, avec l'accord de l'utilisateur.
-4. **Gardes** 1 et 4 avec la vraie fenêtre d'accord.
-5. **Corbeau.**
-6. **Mesure** sur 20 tâches réelles : temps, réussite, questions posées, clics dangereux.
+1. **Le corbeau agit** : raccourci, champ de texte, Ollama, actions groupées en arrière-plan, relecture après chaque action, accord, arrêt. Banc d'essai : la fausse appli de courrier, puis le Bloc-notes.
+2. **Recettes** : apprendre d'une réussite, rejouer sans modèle, refuser.
+3. **Voir et viser** : zone changée, lecture du texte, Holo-3.1-0.8B en secours, clic téléporté. Applis aveugles, dont Discord avec l'accord de l'utilisateur.
+4. **Plusieurs tâches** et **regarder en continu**.
+5. **Documents** par l'index de Windows.
+6. **Mesure** sur 20 tâches réelles, contre Freefall et DeskDive : temps, réussite, questions posées, clics dangereux.
+7. **Essais** : voix, suivi des yeux.
 
-Chaque étape doit marcher avant la suivante. On s'arrête pour revoir le plan si l'étape 3 échoue.
+Chaque étape doit marcher avant la suivante. Objectif de l'étape 1 : 20 brouillons justes sur 20 dans la fausse appli, aucun texte doublé, aucun faux « réussi ».
 
 ## Risques
 
 - **Discord et Steam n'ont pas été pilotés.** Clic et frappe marchent dans une fenêtre jetable du même moteur, pas encore dans ces applis.
 - La frappe au premier plan prend le focus : si l'utilisateur tape à ce moment, une lettre peut partir au mauvais endroit. À protéger par la garde 4.
 - L'image apprise casse au changement de zoom (2 % retrouvés) et souvent en mode sombre (59 %) : il faut réapprendre.
-- Lancer Claude Code depuis Tenjin n'est pas explicitement couvert par les règles d'Anthropic.
 - Une instruction piégée dans une fenêtre peut toujours tromper le modèle. Les gardes limitent les dégâts, elles ne l'empêchent pas.
 - Cua Driver change vite.
-- Licence : GPLv3 aujourd'hui, choix commercial non tranché.
+- La recherche de documents dépend de l'index de Windows : un dossier non indexé reste invisible.

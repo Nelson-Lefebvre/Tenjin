@@ -172,4 +172,4 @@ Conséquence : le modèle propose, le code autorise. La réponse « oui » vient
 
 - Les vraies applis se lisent-elles assez bien par l'accessibilité Windows ? **Pas toutes** : Chrome, l'Explorateur et VS Code oui ; Discord et Steam non (*mesuré*). Clic et frappe marchent dans une fenêtre jetable aveugle ; Discord et Steam eux-mêmes restent à tester. [Une étude](https://arxiv.org/abs/2607.04334) montre que pixels et structure peuvent se contredire.
 - Comment poser moins de questions inutiles sans rater un clic dangereux ?
-- Licence : le dépôt est en GPLv3. Une offre commerciale ou un passage à Apache-2.0 reste à trancher.
+- Licence : MIT depuis le 16 décembre 2026. Le premier commit, sur `main`, était en GPLv3.
