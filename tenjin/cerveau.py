@@ -86,6 +86,13 @@ class Ollama:
         with self._appel(self._messages(vue, ""), num_predict=1) as r:
             r.read()
 
+    def decharger(self):
+        corps = json.dumps({"model": self.modele, "keep_alive": 0}).encode()
+        try:
+            urllib.request.urlopen(urllib.request.Request(self.adresse + "/api/generate", corps), timeout=20).read()
+        except OSError as e:
+            raise CerveauAbsent("Ollama ne répond pas.") from e
+
     def penser(self, vue, demande, stop):
         """Donne chaque commande dès que sa ligne est complète."""
         with self._appel(self._messages(vue, demande)) as r:
