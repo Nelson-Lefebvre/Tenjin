@@ -7,3 +7,7 @@ shots/
 clean.pth
 model.pth
 cibles.json
+holo*.json
+dexter.json
+Holo-3.1-0.8B/
+Dexter-1-0.8B/

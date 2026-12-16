@@ -58,7 +58,7 @@ Boucle rapide (quelques ms)  image > ce qui a changé > viser > garde > clic > v
 | Image apprise | 30 à 60 ms | 86 à 96 % en conditions proches, 0 mauvais clic sur 1 407 |
 | Accessibilité Windows | 40 à 180 ms | Exact quand l'appli répond |
 | Lire le texte à l'écran | 128 ms une fois par écran, puis 6 ms par demande | Texte : 67 % juste, 31 % refus, 3 % faux. Icônes : 3 % juste |
-| Petit modèle de visée | non mesuré | Prévu pour les icônes et les doublons |
+| Petit modèle de visée, Holo-3.1-0.8B | 1 s | 79 % juste, 21 % faux. Icônes : 45 % juste |
 | Grand modèle avec capture | plusieurs secondes | Dernier recours |
 
 Les 3 % d'erreurs du texte sont trop pour un clic dangereux : celui-ci exige deux méthodes d'accord.
@@ -76,7 +76,24 @@ Avant chaque clic : vérifier que le point appartient à la bonne fenêtre et qu
 
 **Segmenter seulement ce qui change.** Comparer un pixel sur quatre prend 0,45 ms au lieu de 41 ms et trouve la même zone, à 4 pixels près. Un détail plus fin que 4 pixels peut être manqué.
 
-**Le petit modèle de visée à essayer d'abord :** [Dexter-1](https://huggingface.co/SteelmanLabs/Dexter-1-0.8B), 0,8 milliard de paramètres, Apache-2.0, sorti le 10 décembre 2026. Il lit l'écran en vidéo et renvoie une position et un geste toutes les 133 ms environ sur une carte de classe 4090 (*auteurs*), et son dépôt contient un adaptateur Windows. Sa base, [Holo-3.1-0.8B](https://huggingface.co/Hcompany/Holo-3.1-0.8B), est aussi en Apache-2.0. **Ni l'un ni l'autre n'a encore été essayé ici.** Sans carte graphique, Tenjin doit marcher sans lui.
+**Le petit modèle de visée : [Holo-3.1-0.8B](https://huggingface.co/Hcompany/Holo-3.1-0.8B)**, 0,8 milliard de paramètres, Apache-2.0, 2 Go de mémoire graphique. Essayé sur 263 cibles :
+
+| Méthode | Juste | Refusé | Faux | Temps |
+|---|---|---|---|---|
+| Texte seul | 59 % | 38 % | 3 % | 6 ms |
+| Holo seul | 79 % | 0 % | 21 % | 1 s |
+| **Texte, puis Holo si refus** | **86 %** | 0 % | 14 % | 6 ms dans 62 % des cas, 1 s sinon |
+| Seulement si les deux sont d'accord | 48 % | 51 % | 1 cas sur 263 | 1 s |
+
+- **Holo ne refuse jamais : il se trompe en silence**, une fois sur cinq, et une fois sur deux sur les icônes. Son point n'est donc jamais cliqué sans contrôle : l'écran doit réagir comme prévu, et un clic dangereux exige l'accord des deux méthodes.
+- **La lenteur vient de l'écriture.** Lire l'écran prend 0,39 s, écrire la réponse 1,8 s. En ne lui laissant écrire que les chiffres, on passe de 2,2 s à 1 s sans perte.
+- Réduire l'image coûte cher : 82 % en pleine taille, 64 % aux deux tiers, 29 % à moitié.
+- Recaler son point sur les contours n'aide pas : 82 % au lieu de 86 %. Écarté.
+- Pistes pour descendre sous 0,5 s, non essayées : un moteur d'exécution plus rapide, et ne lui montrer que la zone qui a changé.
+
+**[Dexter-1](https://huggingface.co/SteelmanLabs/Dexter-1-0.8B) : pas retenu pour l'instant.** C'est un pilote qui bouge la souris pas à pas, pas un viseur. Rejoué sur images fixes, il a cliqué juste 4 fois sur 48, à 0,56 s par pas au lieu des 0,13 s annoncées par ses auteurs. Notre rejeu n'est pas son vrai programme : ce résultat ne prouve pas qu'il est mauvais.
+
+Sans carte graphique, Tenjin garde les trois premières méthodes.
 
 ## L'échelle de vitesse
 
@@ -183,7 +200,7 @@ Tout reste sur la machine, sauf ce que l'agent reçoit : avec Claude ou ChatGPT,
 
 ## Étapes
 
-1. **Voir et viser** : capture, zone changée, trois méthodes de visée, clic téléporté, gardes 3 et 4. Essai de Dexter-1 sur les icônes.
+1. **Voir et viser** : capture, zone changée, trois méthodes de visée, clic téléporté, gardes 3 et 4. Holo-3.1-0.8B quand le texte refuse.
 2. **Recettes** sur le Bloc-notes et l'Explorateur : apprendre d'une exécution, rejouer, refuser.
 3. **Applis aveugles** : recette par image de bout en bout dans la fenêtre jetable, puis dans Discord sur un salon privé, avec l'accord de l'utilisateur.
 4. **Gardes** 1 et 4 avec la vraie fenêtre d'accord.

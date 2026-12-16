@@ -96,7 +96,25 @@ Le script s'arrête si la souris n'est plus où il l'a laissée, et ne clique ja
 
 Lire tout l'écran : 128 ms, une fois. Trouver une étiquette ensuite : 6 ms. Voir ce qui a changé entre deux images : 0,45 ms en regardant un pixel sur quatre, contre 7,6 ms avec tous les pixels.
 
-## 8. Ce qui n'a pas marché
+## 8. Viser avec un petit modèle
+
+Mêmes 263 cibles, RTX 4090 pour portable, Windows, PyTorch sans noyaux accélérés.
+
+| Méthode | Juste | Refusé | Faux | Icônes justes (31) |
+|---|---|---|---|---|
+| Texte seul | 59 % | 38 % | 3 % | 3 % |
+| Holo-3.1-0.8B | 79 % | 0 % | 21 % | 45 % |
+| **Texte, puis Holo si refus** | **86 %** | 0 % | 14 % | 45 % |
+| Même chose, point recalé sur les contours | 82 % | 0 % | 18 % | 42 % |
+| Les deux d'accord, sinon refus | 48 % | 51 % | 1 cas sur 263 | 3 % |
+
+Temps de Holo : 2,2 s avec sa réponse JSON complète (0,39 s de lecture, le reste en écriture), 1 s en ne lui laissant écrire que les chiffres.
+
+Dexter-1 en boucle, 48 cibles, 16 pas au plus : 4 clics justes, 5 faux, 39 sans clic ; 0,56 s par pas. Il a été rejoué sur images fixes avec un curseur dessiné, pas avec son propre programme.
+
+`holo_court.json` est produit par `court.py`. Les modèles se placent à côté des scripts. `boucle.py` et la partie Dexter de `viser.py` demandent l'environnement du [dépôt Dexter](https://github.com/Steelman-Labs/dexter).
+
+## 9. Ce qui n'a pas marché
 
 `multilingual-e5-small`, petit modèle de texte, 3 ms par demande :
 
@@ -123,6 +141,7 @@ python ident.py CHEMIN/cua-driver.exe
 python aveugle.py CHEMIN/cua-driver.exe --visible
 python reflexe.py teleport glide   # bouge la souris environ 15 s ; demande windows-capture
 python cibles.py && python lire.py
+python court.py && python melange.py
 ```
 
 Le détecteur demande en plus `rfdetr`, PyTorch et le fichier [UI-DETR-1](https://huggingface.co/racineai/UI-DETR-1) (MIT). `detecteur.py` le charge sans exécuter le code qu'un tel fichier peut contenir.

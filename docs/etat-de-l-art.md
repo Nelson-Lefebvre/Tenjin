@@ -123,8 +123,8 @@ Détails : [prototype de vision](../prototypes/2026-12-16-vision/README.md).
 
 | Modèle | Taille | Licence | Remarque |
 |---|---|---|---|
-| [Dexter-1](https://huggingface.co/SteelmanLabs/Dexter-1-0.8B) | 0,8 B | Apache-2.0 | Vidéo vers souris, une décision toutes les 133 ms (*auteurs*). **À essayer en premier** |
-| [Holo-3.1](https://huggingface.co/Hcompany/Holo-3.1-0.8B) | 0,8 B et 4 B | Apache-2.0 | Base de Dexter-1 |
+| [Dexter-1](https://huggingface.co/SteelmanLabs/Dexter-1-0.8B) | 0,8 B | Apache-2.0 | Vidéo vers souris, une décision toutes les 133 ms (*auteurs*). 4 clics justes sur 48 dans notre rejeu, peu concluant (*mesuré*) |
+| [Holo-3.1](https://huggingface.co/Hcompany/Holo-3.1-0.8B) | 0,8 B et 4 B | Apache-2.0 | **Retenu en 0,8 B** : 79 % juste en 1 s (*mesuré*). Base de Dexter-1 |
 | [GroundGUI-8B](https://huggingface.co/PrentisAI/GroundGUI-8B) | 8 B | Apache-2.0 | 63,9 % sur ScreenSpot-Pro ([article](https://arxiv.org/abs/2610.19100), *auteurs*) |
 | [GroundAnything](https://huggingface.co/GroundingPI/GroundAnything) | 4 B | particulière, à lire | Décodage parallèle, 4,5 fois plus rapide que sa version classique ([article](https://arxiv.org/abs/2609.39600), *auteurs*) |
 
