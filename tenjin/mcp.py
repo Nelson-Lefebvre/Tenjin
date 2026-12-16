@@ -45,7 +45,7 @@ class Session:
         self.t.f = vue.Fenetre(hwnd)
 
     def _vue(self):
-        self.t._lire()
+        self.t.els, self.t.textes = self.t.f.lire_eveillee()
         self.t.vus = self.t.els
         return decrire(self.t.f.titre, self.t.els, self.t.textes)
 

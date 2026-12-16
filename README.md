@@ -48,7 +48,7 @@ Fausse appli de courrier qui note ce qui s'est vraiment passé, modèle `qwen3.5
 | Envoi accepté, puis refusé | 5/5 et 5/5 | 0,36 et 0,46 s | 1,1 et 1,4 s |
 | Correction en cours de route | 6/6 | 0,6 s | 4,0 s |
 
-Essais à l'unité : formulaire dans Chrome (0,9 s), recherche sur Wikipédia (3,1 s), texte dans le Bloc-notes, cinq dossiers sur cinq dans l'Explorateur. Par Claude Code avec Haiku : 10,2 s.
+Essais à l'unité : formulaire dans Chrome (3 sur 3, environ 1 s), recherche sur Wikipédia (3,1 s), texte dans le Bloc-notes, cinq dossiers sur cinq dans l'Explorateur. Par Claude Code avec Haiku, un seul essai, avant le passage des codes aux noms : 10,2 s.
 
 ## Ce qui ne marche pas encore
 

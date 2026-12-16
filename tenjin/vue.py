@@ -91,15 +91,19 @@ class Fenetre:
         return els, textes
 
     def lire_eveillee(self, maxi=3.0):
-        """Chrome et les applis Electron ne décrivent leur page qu'après un premier regard : insister un peu."""
-        fin = time.perf_counter() + maxi
-        while True:
-            els, textes = self.lire()
-            b = ctypes.create_unicode_buffer(64)
-            user32.GetClassNameW(self.hwnd, b, 64)
-            if len(els) >= 10 or not b.value.startswith("Chrome_WidgetWin") or time.perf_counter() > fin:
-                return els, textes
-            time.sleep(0.15)
+        """Chrome et les applis Electron ne décrivent leur page qu'après un premier regard : attendre que le document ait un contenu."""
+        b = ctypes.create_unicode_buffer(64)
+        user32.GetClassNameW(self.hwnd, b, 64)
+        fin = time.perf_counter() + (maxi if b.value.startswith("Chrome_WidgetWin") else 0)
+        while time.perf_counter() < fin:
+            try:
+                doc = self.uia.ElementFromHandle(self.hwnd).FindFirst(U.TreeScope_Descendants, self.uia.CreatePropertyCondition(U.UIA_ControlTypePropertyId, U.UIA_DocumentControlTypeId))
+                if doc and doc.FindFirst(U.TreeScope_Children, self.uia.CreateTrueCondition()):
+                    break
+            except comtypes.COMError:
+                pass  # la page se reconstruit
+            time.sleep(0.05)
+        return self.lire()
 
     def _ranger(self, b, els, textes, rangs):
         role, nom = ROLES.get(b.CachedControlType), " ".join((b.CachedName or "").split())
