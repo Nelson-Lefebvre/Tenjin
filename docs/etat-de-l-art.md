@@ -55,6 +55,27 @@ La commande en ligne demandée à 0:31 n'est jamais montrée. Aucune confirmatio
 
 Selon OpenAI (*auteurs*) : macOS seulement, Windows « bientôt » ; offres Pro hors EEE, Royaume-Uni et Suisse, et Business Premium ; flux vidéo du bureau ; arrêt par bouton, double Échap ou raccourci ; bouger la souris rend la main.
 
+**Ce qu'OpenAI a publié de technique** ([annonce](https://openai.com/index/meet-skydive/), [fiche de sécurité](https://deploymentsafety.openai.com/gpt-6-1-terra/skydive), [documentation](https://learn.chatgpt.com/codex/features/skydive), [aide](https://help.openai.com/articles/20001745), *auteurs*) :
+
+- Modèle GPT-6.1 Terra, sur les serveurs d'OpenAI. Le Mac envoie une **vidéo continue de l'écran** et la voix en direct ; l'écran est vu aussi pendant les actions.
+- Temps de réaction 17 à 26 fois plus court qu'avant avec le même modèle. Environ 2 minutes par tâche contre 11 sur OSWorld 2.1, à précision semblable. **Le gain vient de la boucle, pas d'un modèle plus intelligent.**
+- macOS 26 minimum ; autorisations d'enregistrement d'écran, de contrôle et de micro.
+- Usage limité : de 5 à 25 heures par semaine selon l'offre.
+- Il commence à agir pendant que l'utilisateur parle encore. Il a son propre curseur, et la souris de l'utilisateur reste prioritaire. La vitesse d'action se règle : lente, équilibrée ou rapide.
+- Non trouvé dans le texte des pages : cadence et taille de la vidéo, format des actions, segmentation, usage de l'accessibilité, résultats d'injection propres à Skydive.
+- Un [clone ouvert](https://github.com/Rikinshah787/open-skydive) cite 271 ms et 178 ms de réaction comme chiffres publiés, contre 4 507 ms avant. Les rapports collent aux 17 et 26 fois d'OpenAI, mais nous n'avons pas retrouvé ces millisecondes dans le texte de la page.
+
+**Les clones ouverts**, vus le 16 décembre 2026, deux jours après l'annonce :
+
+| Projet | Licence | Comment il vise |
+|---|---|---|
+| [Freefall](https://github.com/walidboulanouar/freefall) | MIT | Accessibilité d'abord, puis modèle de visée. macOS ; Windows en aperçu |
+| [Open Skydive, en Rust](https://github.com/Rikinshah787/open-skydive) | Apache-2.0 | Le modèle nomme la cible, l'accessibilité corrige le point. Réflexe local sans modèle : 42 ms (*auteurs*) |
+| [opendive](https://github.com/BOT-HARI-01/opendive) | MIT | Coordonnées du modèle, puis comparaison de pixels avant de cliquer |
+| [winfall](https://github.com/PrabhashNandan78/winfall) | MIT | Windows, accessibilité |
+
+Leçon commune : **les grands modèles nomment bien et visent mal.** L'auteur d'Open Skydive a vu Gemini Live nommer le bon bouton 6 fois sur 6 et viser 240 à 440 points à côté. D'où nos deux boucles séparées.
+
 ## 4. Projets ouverts
 
 Licence et dernière activité lues sur GitHub le 16 décembre 2026.
@@ -86,6 +107,29 @@ Licence et dernière activité lues sur GitHub le 16 décembre 2026.
 
 Sur OSWorld V2, Agent S4 avec Qwen3.8-27B obtient 21,3 %, contre 13,0 % pour GPT-5.5 et 20,6 % pour Claude Opus 4.8 ([dépôt Agent-S](https://github.com/simular-ai/Agent-S), [article](https://arxiv.org/abs/2610.28601), *auteurs*). Deux conclusions : tous les modèles sont bas sur des tâches longues, et l'interface donnée au modèle compte autant que le modèle (score multiplié par 3,8 à modèle égal).
 
+### Voir l'écran sans LLM
+
+| Outil | Licence | Remarque |
+|---|---|---|
+| Vision classique (OpenCV) | Apache-2.0 | **Retenue** : 76 % des éléments en 24 ms (*mesuré*) |
+| OCR de Windows | inclus dans Windows | Texte seulement (*mesuré*) |
+| [UI-DETR-1](https://huggingface.co/racineai/UI-DETR-1) | MIT | 57 % chez nous (*mesuré*) ; 70,8 % contre 58,8 % pour OmniParser sur WebClick (*auteurs*) |
+| [GPA-GUI-Detector](https://huggingface.co/Salesforce/GPA-GUI-Detector) | MIT annoncé, dérivé d'OmniParser | Non testé ; origine de la licence à vérifier |
+| [TargetFinder](https://arxiv.org/abs/2607.19907) | non vérifiée | Détecteur pour interfaces de bureau, non testé |
+
+Détails : [prototype de vision](../prototypes/2026-12-16-vision/README.md).
+
+### Petits modèles qui visent
+
+| Modèle | Taille | Licence | Remarque |
+|---|---|---|---|
+| [Dexter-1](https://huggingface.co/SteelmanLabs/Dexter-1-0.8B) | 0,8 B | Apache-2.0 | Vidéo vers souris, une décision toutes les 133 ms (*auteurs*). 4 clics justes sur 48 dans notre rejeu, peu concluant (*mesuré*) |
+| [Holo-3.1](https://huggingface.co/Hcompany/Holo-3.1-0.8B) | 0,8 B et 4 B | Apache-2.0 | **Retenu en 0,8 B** : 79 % juste en 1 s (*mesuré*). Base de Dexter-1 |
+| [GroundGUI-8B](https://huggingface.co/PrentisAI/GroundGUI-8B) | 8 B | Apache-2.0 | 63,9 % sur ScreenSpot-Pro ([article](https://arxiv.org/abs/2610.19100), *auteurs*) |
+| [GroundAnything](https://huggingface.co/GroundingPI/GroundAnything) | 4 B | particulière, à lire | Décodage parallèle, 4,5 fois plus rapide que sa version classique ([article](https://arxiv.org/abs/2609.39600), *auteurs*) |
+
+[GroundCascade](https://arxiv.org/abs/2611.13177) (*auteurs*) confirme une idée utile : viser sur l'écran entier, puis sur un agrandissement, et ne demander un second avis que si les deux diffèrent.
+
 ## 6. Abonnements
 
 | Voie | État |
@@ -108,7 +152,7 @@ Conséquence : le modèle propose, le code autorise. La réponse « oui » vient
 
 **Pilote : Cua Driver 0.76.3**, version épinglée. Télémétrie active par défaut, donc coupée : `CUA_DRIVER_RS_TELEMETRY_ENABLED=false`, `DO_NOT_TRACK=1`, `CUA_TELEMETRY=0`. L'extension de perception optionnelle est en AGPL : ne pas l'ajouter.
 
-**Cinq algorithmes pour la v1**
+**Six algorithmes pour la v1**
 
 1. Comprendre ce que fait un clic ; dans le doute, demander.
 2. Savoir quand l'écran est prêt, en attendant le résultat prévu.
@@ -116,7 +160,9 @@ Conséquence : le modèle propose, le code autorise. La réponse « oui » vient
 4. Distinguer la souris de l'utilisateur de celle de l'agent.
 5. Grouper les actions sûres, avec une vérification pour chacune.
 
-**Proposé, pas encore décidé :** un sixième, le rejeu de recettes, puisque la vitesse est le but.
+6. Rejouer une tâche déjà réussie, sans modèle. Ajouté le même jour, puisque la vitesse est le but.
+
+**Approche retenue :** Tenjin est un serveur MCP pour l'agent de l'utilisateur. Voir [l'architecture](architecture.md).
 
 **Plus tard :** vision et lecture de texte à l'écran, résumé d'historique, suivi des données sensibles, annotations, voix.
 
@@ -124,6 +170,6 @@ Conséquence : le modèle propose, le code autorise. La réponse « oui » vient
 
 ## 9. Questions ouvertes
 
-- Les vraies applis se lisent-elles assez bien par l'accessibilité Windows ? **Non testé, risque principal.** [Une étude](https://arxiv.org/abs/2607.04334) montre que pixels et structure peuvent se contredire.
+- Les vraies applis se lisent-elles assez bien par l'accessibilité Windows ? **Pas toutes** : Chrome, l'Explorateur et VS Code oui ; Discord et Steam non (*mesuré*). Clic et frappe marchent dans une fenêtre jetable aveugle ; Discord et Steam eux-mêmes restent à tester. [Une étude](https://arxiv.org/abs/2607.04334) montre que pixels et structure peuvent se contredire.
 - Comment poser moins de questions inutiles sans rater un clic dangereux ?
 - Licence : le dépôt est en GPLv3. Une offre commerciale ou un passage à Apache-2.0 reste à trancher.

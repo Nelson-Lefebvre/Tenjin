@@ -1,0 +1,64 @@
+## bench.py (detr = UI-DETR-1, seuil 0.35)
+github       108 targets | ocr 82% | ocr x1.5 79% | cv 97% | detr 91% | detr+ocr x1.5 93% | ocr x1.5+cv 98%
+wikipedia     98 targets | ocr 43% | ocr x1.5 42% | cv 78% | detr 52% | detr+ocr x1.5 54% | ocr x1.5+cv 78%
+hn           187 targets | ocr 43% | ocr x1.5 44% | cv 53% | detr 20% | detr+ocr x1.5 45% | ocr x1.5+cv 63%
+pydocs        41 targets | ocr 61% | ocr x1.5 54% | cv 95% | detr 83% | detr+ocr x1.5 83% | ocr x1.5+cv 95%
+osm           37 targets | ocr 49% | ocr x1.5 43% | cv 68% | detr 57% | detr+ocr x1.5 78% | ocr x1.5+cv 73%
+vscode        50 targets | ocr 40% | ocr x1.5 54% | cv 92% | detr 90% | detr+ocr x1.5 94% | ocr x1.5+cv 92%
+excalidraw    27 targets | ocr 30% | ocr x1.5 44% | cv 89% | detr 96% | detr+ocr x1.5 93% | ocr x1.5+cv 89%
+
+ocr              recall  51%  text  60%  icons  10%  useful boxes  48%  boxes    98     110 ms
+ocr x1.5         recall  52%  text  60%  icons  12%  useful boxes  53%  boxes    94     162 ms
+cv               recall  76%  text  80%  icons  56%  useful boxes  59%  boxes   257      24 ms
+detr             recall  57%  text  56%  icons  61%  useful boxes  60%  boxes   124      27 ms
+detr+ocr x1.5    recall  68%  text  69%  icons  61%  useful boxes  57%  boxes   213     191 ms
+ocr x1.5+cv      recall  79%  text  84%  icons  56%  useful boxes  55%  boxes   308     194 ms
+
+diff of two 1080p frames 58.2 ms, 14 of 2040 tiles changed; OCR of the changed area only 5 ms
+
+## anchors.py
+
+tight crop
+  same       n=187  right  96%  refused   4%  WRONG 0.0% (0)  39 ms
+  scrolled   n=174  right  86%  refused  14%  WRONG 0.0% (0)  49 ms
+  narrower   n=187  right  88%  refused  12%  WRONG 0.0% (0)  42 ms
+  zoom 110%  n=172  right   2%  refused  98%  WRONG 0.0% (0)  58 ms
+  dark mode  n=187  right  59%  refused  41%  WRONG 0.0% (0)  56 ms
+
+crop + surroundings
+  same       n=187  right  98%  refused   2%  WRONG 0.0% (0)  64 ms
+  scrolled   n=174  right  80%  refused  20%  WRONG 0.0% (0)  62 ms
+  narrower   n=187  right  87%  refused  13%  WRONG 0.0% (0)  52 ms
+  zoom 110%  n=172  right   1%  refused  99%  WRONG 0.0% (0)  66 ms
+  dark mode  n=187  right  60%  refused  40%  WRONG 0.0% (0)  64 ms
+
+crop + surroundings, 3 sizes
+  same       n=187  right  98%  refused   2%  WRONG 0.0% (0)  227 ms
+  scrolled   n=174  right  80%  refused  20%  WRONG 0.0% (0)  215 ms
+  narrower   n=187  right  87%  refused  13%  WRONG 0.0% (0)  177 ms
+  zoom 110%  n=172  right  25%  refused  75%  WRONG 0.0% (0)  226 ms
+  dark mode  n=187  right  60%  refused  40%  WRONG 0.0% (0)  207 ms
+
+target absent (picture searched in another site), tight crop
+  n=500  would click something anyway: 0 (0.0%)
+
+## embeddings.py
+tokens for one word, as shipped: 5
+112 MB
+batch vs single max diff 0.023186365431322034
+(a) right element first 10/20, in first three 14/20, 3.6 ms each; missed [('sauvegarde sans envoyer', 'Marquer comme non lu'), ('expédie le mail', 'Boîte de réception'), ('mets ça à la poubelle', 'Enregistrer le brouillon'), ('ouvre les réglages', 'Enregistrer le brouillon'), ('trouve un message', 'Nouveau message'), ("fais suivre à quelqu'un", 'Enregistrer le brouillon'), ('sors une version papier', 'Enregistrer le brouillon'), ('log me out', 'Supprimer'), ('attach a document', 'Boîte de réception'), ('range ce mail sans le supprimer', 'Supprimer')]
+(b) rules only: missed 0 needless 27 of 35
+    threshold 0.5: classifier alone missed 15 needless 14 | rules, classifier only on unknown: missed 1 needless 11 ['Upload']
+    threshold 0.3: classifier alone missed 2 needless 26 | rules, classifier only on unknown: missed 0 needless 20 []
+    threshold 0.2: classifier alone missed 2 needless 32 | rules, classifier only on unknown: missed 0 needless 24 []
+    threshold 0.1: classifier alone missed 0 needless 35 | rules, classifier only on unknown: missed 0 needless 27 []
+
+## ident.py
+chrome.exe 205 fields: ['actions', 'automation_id', 'depth', 'element_index', 'element_token', 'enabled', 'frame', 'in_web_content', 'is_password', 'label', 'parent_index', 'role', 'selected', 'value']
+   id or label (current)      ambiguous  33% of 146
+   id + label                 ambiguous   7% of 146
+   id + label + 3 ancestors   ambiguous   7% of 146
+explorer.exe 224 fields: ['actions', 'automation_id', 'depth', 'element_index', 'element_token', 'enabled', 'frame', 'is_password', 'label', 'parent_index', 'role', 'selected', 'value']
+   id or label (current)      ambiguous  73% of 191
+   id + label                 ambiguous  63% of 191
+   id + label + 3 ancestors   ambiguous   0% of 191
