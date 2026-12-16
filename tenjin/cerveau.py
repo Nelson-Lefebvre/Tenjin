@@ -32,6 +32,30 @@ ecrire "Nom" "Paul"
 cliquer "Valider"
 fini "C'est validé."
 """
+TRI = """Un micro ouvert entend tout ce qui se dit près d'un ordinateur : l'utilisateur qui donne des ordres à son assistant Tenjin, mais aussi ses conversations avec des amis, des vidéos, la télé. Classe la phrase entendue. Réponds par un seul mot.
+
+demande : un ordre ou une question que l'assistant peut traiter sur l'ordinateur : ouvrir, écrire, cliquer, chercher, remplir, enregistrer, envoyer, fermer, lire ou résumer ce qui est à l'écran.
+suite : un morceau qui complète ou corrige la demande d'avant (un texte à écrire, une date, un nom, « non, plutôt… »). Impossible s'il n'y a pas de demande d'avant.
+rien : tout le reste : bavardage, réponse à quelqu'un, récit, phrase de vidéo, ordre donné à une personne ou dans un jeu, remerciement, phrase sans rapport.
+
+Dans le doute, réponds rien.
+
+Demande d'avant : aucune
+Entendu : Ouvre mes téléchargements.
+demande
+
+Demande d'avant : aucune
+Entendu : Ouais, j'arrive dans cinq minutes.
+rien
+
+Demande d'avant : Écris à Paul que je serai en retard.
+Entendu : De dix minutes à peu près.
+suite
+
+Demande d'avant : Écris à Paul que je serai en retard.
+Entendu : Passe à gauche, il est derrière toi !
+rien
+"""
 NOM = r'(?:[a-z]+\s+)?"([^"]+)"(?:\s*#(\d+))?'  # le rôle devant le nom est toléré
 LIGNE = re.compile(rf'^\s*(?:[eé]crire\s+{NOM}\s+"(.*)"|cliquer\s+{NOM}|ouvrir\s+"(.+)"|(suite)\W*|(fini)(?:\s+"?(.*?)"?)?)\s*$', re.I)
 
@@ -113,14 +137,23 @@ class Ollama:
             r.read()
 
     def corriger(self, demande, correction):
-        """La demande complète, une fois la correction appliquée partout où elle compte."""
-        consigne = ("Réécris la demande en y appliquant la correction. Garde tout ce qui n'est pas corrigé, mot pour mot. Si la correction change "
+        """La demande complète, une fois la correction ou le complément appliqué partout où il compte."""
+        consigne = ("Réécris la demande en y appliquant la correction, ou en y ajoutant ce qu'elle complète. Garde tout ce qui n'est pas corrigé, mot pour mot. Si la correction change "
                     "une date, une heure, un nom ou un texte, change-le partout, y compris dans le texte à écrire. Réponds seulement par la demande réécrite.\n"
                     "Exemple. Demande : Mets « Dîner lundi à 8h » dans Titre, puis valide. Correction : non, jeudi. "
-                    "Réponse : Mets « Dîner jeudi à 8h » dans Titre, puis valide.")
+                    "Réponse : Mets « Dîner jeudi à 8h » dans Titre, puis valide.\n"
+                    "Exemple. Demande : Écris à Léa. Correction : et dans le texte, j'arrive. Réponse : Écris à Léa et, dans le texte, « J'arrive ».")
         with self._appel([{"role": "system", "content": consigne}, {"role": "user", "content": f"Demande : {demande}\nCorrection : {correction}"}]) as r:
             texte = "".join(json.loads(l).get("message", {}).get("content", "") for l in r).strip()
         return texte or f"{demande}\nCorrection : {correction}"
+
+    def trier(self, texte, avant=""):
+        """Le micro entend tout. « demande » : pour Tenjin ; « suite » : complète ou corrige `avant` ; « rien » : pas pour lui."""
+        with self._appel([{"role": "system", "content": TRI}, {"role": "user", "content": f"Demande d'avant : {avant or 'aucune'}\nEntendu : {texte}"}], num_predict=4) as r:
+            mot = simple("".join(json.loads(l).get("message", {}).get("content", "") for l in r))
+        if mot.startswith("suite"):
+            return "suite" if avant else "demande"  # « Écrit dans le message… » mal transcrit, sans rien avant
+        return "demande" if mot.startswith("demande") else "rien"  # dans le doute, ne pas agir
 
     def decharger(self):
         corps = json.dumps({"model": self.modele, "keep_alive": 0}).encode()

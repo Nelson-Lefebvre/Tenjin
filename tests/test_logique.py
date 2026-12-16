@@ -4,7 +4,7 @@ import pathlib
 
 from tenjin import gardes
 from tenjin.cerveau import decrire, lire_ligne, trouver
-from tenjin.voix import volonte
+from tenjin.voix import Decoupe, volonte
 from tenjin.vue import Element
 
 ETIQUETTES = pathlib.Path(__file__).parent.parent / "prototypes/2026-12-16-boucle-uia/labels.json"
@@ -80,3 +80,12 @@ def test_volonte():
     assert volonte("Réponds à voix haute.") is True and volonte("Tais-toi !") is False
     for demande in ("Lis-moi cette page à voix haute", "Parle à Marie", "Écris « tais-toi » dans Message", ""):
         assert volonte(demande) is None
+
+
+def test_decoupe():
+    d = Decoupe()
+    blocs = [0.0] * 20 + [0.9] * 10 + [0.1] * 3 + [0.9] * 4 + [0.0] * 8 + [0.9] + [0.0] * 9
+    rendu = [r for i, p in enumerate(blocs) if (r := d.avancer(i, p))]
+    assert rendu[0] == "debut" and len(rendu) == 2  # une courte pause ne coupe pas, un clac isolé n'ouvre rien
+    assert rendu[1][0] <= 17 and rendu[1][-1] == 41
+    assert len(next(r for _ in range(300) if (r := d.avancer(0, 1.0)) and r != "debut")) == d.MAXI

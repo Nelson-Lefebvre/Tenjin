@@ -36,7 +36,7 @@ Tenjin n'a de sens que s'il fait mieux sur ces points : **Windows d'abord, véri
 
 **Le corbeau remplace le texte de réflexion.** On ne lit pas un raisonnement qui défile : la pose dit l'état, une bulle dit une phrase.
 
-- **Parler :** maintenir une touche et parler, ou taper dans un champ sous le corbeau. Le micro n'est ouvert que pendant l'appui.
+- **Parler :** micro ouvert, sans touche : chaque phrase est transcrite puis triée par le modèle local (demande, suite de la précédente, ou pas pour Tenjin). Ou taper dans un champ au-dessus du corbeau. Le son reste en mémoire le temps d'une phrase, et le micro se ferme d'un clic.
 - **Couper :** « non, plutôt mercredi » corrige la tâche en cours sans la recommencer.
 - **Suivre :** le corbeau se pose à côté de l'élément sur lequel il agit. La souris de l'utilisateur ne bouge pas quand l'appli l'accepte.
 - **Accepter :** la question s'affiche à côté du bouton concerné, avec le contenu exact : « Envoyer à marie@… ? ». Interdire une action (« ne l'envoie pas ») la ferme, sans bloquer le reste.

@@ -28,7 +28,7 @@ Pas de « réflexion en cours… » : **sa pose dit ce qu'il fait**, et il se po
   <img src="docs/images/poses.png" alt="Douze poses : au repos, j'écoute, je lis, je réfléchis, j'écris, je clique, j'y vais, je demande, c'est fait, raté, arrêté, je dors." width="100%">
 </p>
 
-- **Vif.** La fenêtre est lue pendant que tu parles. Première action en 0,4 s environ.
+- **Vif.** La fenêtre est lue pendant que tu parles. Il se met au travail environ 1 s après ton dernier mot.
 - **Local.** Voix et modèle restent chez toi, avec [Ollama](https://ollama.com). Claude Code ou Codex en option.
 - **Discret.** Il agit en arrière-plan quand l'appli le permet, sans voler ta souris.
 - **Vérifié.** Il relit l'écran après chaque action et dit ce qu'il a constaté.
@@ -48,12 +48,14 @@ Double-clique sur `Tenjin.cmd`. Le premier lancement installe le reste. La recon
 
 | Geste | Effet |
 |---|---|
-| Maintenir **Ctrl droit** et parler | Donne une demande sur la fenêtre active |
+| **Parler**, sans rien presser | Donne une demande sur la fenêtre active |
 | **Ctrl+Alt+Espace** | La même chose, au clavier |
-| Parler ou écrire pendant une tâche | La corrige : « non, plutôt mercredi » |
+| Continuer à parler pendant une tâche | La corrige (« non, plutôt mercredi ») ou ajoute la demande suivante |
 | « oui » ou « non » | Répond à une question |
 | **Double Échap**, ou clic sur le corbeau | Arrête tout |
-| Clic droit sur le corbeau | Modes d'accord, voix haute, libérer la carte graphique, quitter |
+| Clic droit sur le corbeau | Fermer le micro, modes d'accord, voix haute, libérer la carte graphique, quitter |
+
+**Le micro reste ouvert.** Chaque phrase est transcrite sur ta machine, puis triée : une demande, la suite de la précédente, ou du bavardage qu'il ignore. Le son n'est jamais enregistré. Le tri est juste 69 fois sur 72 (`tests/tri.py`) : « Ouvre la porte, il pleut ! » passe encore pour une demande. **Ferme le micro pendant un appel ou une vidéo** : un « oui » entendu au mauvais moment peut répondre à une question du corbeau.
 
 **Trois modes d'accord.** **Demander** à chaque action, **Auto** (seulement si c'est risqué ou inconnu), **Tout accepter** pour une seule tâche. Il n'écrit jamais dans un champ de mot de passe.
 
@@ -101,6 +103,7 @@ Vraies applis : formulaire dans Chrome (3 sur 3, environ 1 s), cinq dossiers sur
 ```
 python -m pytest tests
 python tests/banc.py qwen3.5:9b 5
+python tests/tri.py
 python tests/essai_corbeau.py
 ```
 

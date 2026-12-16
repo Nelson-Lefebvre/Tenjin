@@ -22,6 +22,7 @@ ETATS = {"repos": "repos", "dort": "dort", "ecoute": "attentif", "lit": "lit", "
 NUIT, VIOLET, PAPIER, ENCRE, GRIS = (29, 26, 38, 255), (116, 98, 178, 255), (252, 250, 255, 250), (34, 30, 46, 255), (120, 112, 140, 255)
 OUI = {"oui", "vas-y", "vas y", "ok", "d'accord", "confirme", "envoie"}
 NON = {"non", "annule", "stop", "arrete"}
+ARRET = {"stop", "arrete", "arrete toi", "arrete-toi", "annule"}
 
 
 class _Point(ctypes.Structure):
@@ -107,7 +108,10 @@ class Corbeau:
         self.cerveau, self.voix = Ollama(self.r["modele"]), Voix()
         self.mode = self.r["mode"]
         self.haute = False  # cette demande seulement ; le réglage « voix_haute » vaut pour toutes
-        self.appui = self.esc = 0
+        self.esc = 0
+        self.ensuite, self.derniere = [], ("", -99)  # demandes dites pendant une tâche ; dernière demande et son heure
+        self.a_trier = queue.SimpleQueue()
+        threading.Thread(target=self._trier, daemon=True).start()
         self.esc_bas = self.raccourci_bas = False
 
     # --- place et dessin ---
@@ -239,6 +243,7 @@ class Corbeau:
         for nom, mode in (("Demander à chaque action", gardes.DEMANDER), ("Auto : demander si c'est risqué", gardes.AUTO), ("Tout accepter pour la prochaine tâche", gardes.TOUT)):
             m.add_command(label=("● " if mode == self.mode else "○ ") + nom, command=lambda v=mode: self.changer_mode(v))
         m.add_separator()
+        m.add_command(label=("● " if self.voix.ouvert else "○ ") + "Micro ouvert : j'écoute en continu", command=lambda: self.regler_micro(not self.voix.ouvert))
         m.add_command(label=("● " if self.r["voix_haute"] else "○ ") + "Répondre à voix haute", command=lambda: self.regler_voix(not self.r["voix_haute"]))
         m.add_command(label="Dormir (libère la carte graphique)", command=self.dormir)
         m.add_command(label="Quitter", command=self.tk.quit)
@@ -267,6 +272,7 @@ class Corbeau:
     def dormir(self):
         self.arreter()
         self.montrer("dort")
+        self.voix.fermer()
         self.voix.liberer()
 
         def vider():
@@ -305,17 +311,6 @@ class Corbeau:
         if rac and not self.raccourci_bas:
             self.ouvrir_saisie(user32.GetForegroundWindow())
         self.raccourci_bas = rac
-        if self.voix.disponible:
-            v = bas(self.r["touche_voix"])
-            if v and not self.appui:
-                self.appui = t
-            elif v and self.appui > 0 and t - self.appui > 0.18:
-                self.appui = -1
-                self.commencer_ecoute()
-            elif not v and self.appui:
-                if self.appui == -1:
-                    self.finir_ecoute()
-                self.appui = 0
 
     def viser(self, hwnd):
         """Retient la fenêtre de l'utilisateur et la fait lire au modèle pendant qu'il parle ou tape."""
@@ -332,30 +327,57 @@ class Corbeau:
 
         threading.Thread(target=preparer, daemon=True).start()
 
-    def commencer_ecoute(self):
-        self.dire("")  # ne pas s'entendre soi-même
-        self.viser(user32.GetForegroundWindow())
-        try:
-            self.voix.ecouter()
-        except Exception as e:  # noqa: BLE001 - pilote audio : on dit pourquoi et on continue
-            return self.montrer("echec", f"Le micro ne s'ouvre pas : {e}"[:160], duree=6)
-        self.entendu = ""
-        if not self.question:
-            self.montrer("ecoute", "Je t'écoute…")
+    # --- micro ouvert : tout s'entend, seul ce qui est pour Tenjin compte ---
+    def regler_micro(self, ouvert):
+        self.r["micro"] = ouvert
+        reglages.garder(self.r)
+        self.ouvrir_micro() if ouvert else self.voix.fermer()
+        if not self.tache:
+            self.montrer("ecoute" if ouvert else "dort", "Je t'écoute, parle quand tu veux." if ouvert else "Micro fermé.", duree=4)
 
-    def finir_ecoute(self):
-        if not self.voix.flux:
-            return
+    def ouvrir_micro(self):
+        if self.voix.disponible and self.r["micro"]:
+            self.voix.ouvrir(lambda *m: self.file.put(m))
 
-        def suite():
+    def entendre(self, texte, echo):
+        mot = gardes.simple(texte).strip(" .!?,")
+        occupe = self.tache or self.question or self.voix.parle()
+        if occupe and (mot in ARRET or volonte(texte) is False):
+            return self.arreter() if mot in ARRET else self.regler_voix(False)
+        if self.question and mot in OUI | NON and not echo:
+            return self._repondre(mot in OUI)
+        if not mot or echo:
+            return self._pas_pour_moi()
+        if volonte(texte) is not None:
+            return self.regler_voix(volonte(texte))
+        self.a_trier.put((texte, self.avant()))
+
+    def avant(self):
+        """La demande que la phrase entendue peut compléter ou corriger."""
+        return self.derniere[0] if self.tache or time.monotonic() - self.derniere[1] < 20 else ""
+
+    def _trier(self):
+        while True:
+            texte, avant = self.a_trier.get()
             try:
-                self.file.put(("demande", self.voix.transcrire()))
-            except Exception as e:  # noqa: BLE001
-                self.file.put(("bilan", False, f"Je n'ai pas pu écouter : {e}"[:160]))
+                self.file.put(("trie", self.cerveau.trier(texte, avant), texte, avant))
+            except CerveauAbsent as e:
+                self.file.put(("trie", "rien", texte, avant))
+                self.file.put(("micro", str(e)))
 
-        if not self.question:
-            self.montrer("pense")
-        threading.Thread(target=suite, daemon=True).start()
+    def trie(self, genre, texte, avant):
+        if genre == "rien":
+            self._pas_pour_moi()
+        elif genre == "suite":
+            self.demande(avant, texte) if not self.tache else self.demande(texte)
+        elif self.tache:
+            self.ensuite.append(texte)
+        else:
+            self.demande(texte)
+
+    def _pas_pour_moi(self):
+        if self.etat == "ecoute" and not self.saisie:
+            self.montrer("repos")
 
     def ouvrir_saisie(self, hwnd):
         if self.saisie:
@@ -392,7 +414,7 @@ class Corbeau:
                 self.montrer("repos")
 
     # --- tâche ---
-    def demande(self, texte):
+    def demande(self, texte, correction=None):
         if not texte:
             if not self.tache:
                 self.montrer("echec", "Je n'ai rien entendu.", duree=3)
@@ -402,19 +424,21 @@ class Corbeau:
         mot = gardes.simple(texte).strip(" .!,")
         if self.question and mot in OUI | NON:
             return self._repondre(mot in OUI)
-        if mot in {"stop", "arrete", "arrete toi", "annule"}:
+        if mot in ARRET:
             return self.arreter()
         if self.tache:
             self.entendu = texte
-            self.tache.correction = texte
+            self.tache.correction = f"{self.tache.correction} {texte}" if self.tache.correction else texte
             if self.question:
                 self._repondre(False)
             return
         if not self.cible:
             return self.montrer("echec", "Je ne sais pas dans quelle fenêtre travailler.", duree=4)
-        self.entendu, self.haute = texte, "a voix haute" in gardes.simple(texte)
+        self.entendu, self.haute = correction or texte, "a voix haute" in gardes.simple(texte)
+        self.derniere = (texte, time.monotonic())
         self.montrer("lit")
         self.tache = boucle.Tache(self.cerveau, self.cible, lambda *a: self.file.put(("dire", *a)), self._demander, self.mode)
+        self.tache.correction = correction
         threading.Thread(target=lambda t=self.tache: self.file.put(("bilan", *self._lancer(t, texte))), daemon=True).start()
 
     def _lancer(self, tache, texte):
@@ -443,8 +467,7 @@ class Corbeau:
 
     def arreter(self):
         self.dire("")
-        if self.voix.flux:
-            self.voix.couper()
+        self.ensuite.clear()
         if self.tache:
             self.tache.stop = True
         self._repondre(False)
@@ -453,8 +476,17 @@ class Corbeau:
         self.touches()
         while not self.file.empty():
             m = self.file.get()
-            if m[0] == "demande":
-                self.demande(m[1])
+            if m[0] == "debut":
+                if not self.tache and not self.saisie:
+                    self.viser(user32.GetForegroundWindow())
+                    if self.etat in ("repos", "dort"):
+                        self.montrer("ecoute")
+            elif m[0] == "entendu":
+                self.entendre(m[1], m[2])
+            elif m[0] == "trie":
+                self.trie(*m[1:])
+            elif m[0] == "micro":
+                self.montrer("echec", m[1], duree=6)
             elif m[0] == "dire" and not self.question:
                 self.montrer(m[1], m[2])
                 self.aller(m[3])
@@ -464,6 +496,19 @@ class Corbeau:
                 self.dire(m[1])
                 self.aller(m[2])
             elif m[0] == "bilan":
+                if self.tache:
+                    self.derniere = (getattr(self.tache, "demande", "") or self.derniere[0], time.monotonic())
+                    if self.tache.correction and not self.tache.stop:  # dite juste au moment où la tâche finissait
+                        reste, self.tache = self.tache.correction, None
+                        self.demande(self.derniere[0], reste)
+                        continue
+                    if m[1] and self.ensuite:  # la demande suivante, dans la fenêtre où la tâche a fini
+                        self.cible, self.tache = self.tache.hwnd, None
+                        self.demande(self.ensuite.pop(0))
+                        continue
+                    if self.ensuite:
+                        m = (*m[:2], m[2] + "\nPas fait ensuite : " + " ; ".join(self.ensuite))
+                        self.ensuite.clear()
                 self.tache = self.question = None
                 if self.mode == gardes.TOUT:
                     self.mode = self.r["mode"]
@@ -474,11 +519,12 @@ class Corbeau:
             elif m[0] == "appel":
                 m[1]()
         t = time.monotonic()
+        self.voix.occupee = self.voix.parle()
         if self.fini_a and t > self.fini_a and not self.voix.parle():
             self.entendu = ""
             self.montrer("repos")
             self.but = self._perchoir()
-        elif self.etat == "repos" and t - self.actif_a > 90:
+        elif self.etat == "repos" and t - self.actif_a > 90 and not self.voix.ouvert:
             self.etat = "dort"
         self.dessiner()
         self.tk.after(16, self.tour)
@@ -490,8 +536,9 @@ class Corbeau:
             except CerveauAbsent as e:
                 self.file.put(("bilan", False, str(e)))
             self.voix.charger()
+            self.file.put(("appel", self.ouvrir_micro))
 
         threading.Thread(target=chauffer, daemon=True).start()
-        aide = "Maintiens Ctrl droit et parle, ou Ctrl+Alt+Espace pour écrire." if self.voix.disponible else "Ctrl+Alt+Espace pour me parler."
+        aide = "Parle, je t'écoute. Pour fermer le micro : clic droit sur moi." if self.voix.disponible and self.r["micro"] else "Ctrl+Alt+Espace pour m'écrire."
         self.montrer("repos", aide, duree=7)
         self.tour()
