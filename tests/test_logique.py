@@ -4,6 +4,7 @@ import pathlib
 
 from tenjin import gardes
 from tenjin.cerveau import decrire, lire_ligne, trouver
+from tenjin.voix import volonte
 from tenjin.vue import Element
 
 ETIQUETTES = pathlib.Path(__file__).parent.parent / "prototypes/2026-12-16-boucle-uia/labels.json"
@@ -73,3 +74,9 @@ def test_trouver():
     assert trouver(vus, ("Nom", 2), True) is vus[4] and trouver(vus, ("Nom", 3), True) is None
     assert trouver(vus, ("Nom", 1), False) is None  # on ne clique pas un champ
     assert trouver(vus, ("Voir 'A'", 1), False) is vus[5]
+
+
+def test_volonte():
+    assert volonte("Réponds à voix haute.") is True and volonte("Tais-toi !") is False
+    for demande in ("Lis-moi cette page à voix haute", "Parle à Marie", "Écris « tais-toi » dans Message", ""):
+        assert volonte(demande) is None

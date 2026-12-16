@@ -1,10 +1,21 @@
-"""Écouter pendant l'appui, transcrire sur la machine."""
+"""Écouter pendant l'appui, transcrire sur la machine, et répondre à voix haute si on le demande."""
 import importlib.util
 import os
 import pathlib
+import re
 import threading
 
+from .gardes import simple
+
 MODELE = "deepdml/faster-whisper-large-v3-turbo-ct2"
+PARLE = {"parle", "parle moi", "parle a voix haute", "reponds a voix haute", "reponds moi a voix haute", "active la voix", "a voix haute"}
+SILENCE = {"tais toi", "chut", "silence", "ne parle plus", "arrete de parler", "reponds en silence", "coupe la voix", "desactive la voix"}
+
+
+def volonte(texte):
+    """True : « parle à voix haute », False : « tais-toi », None : une vraie demande."""
+    t = " ".join(re.findall(r"\w+", simple(texte)))
+    return True if t in PARLE else False if t in SILENCE else None
 
 
 class Voix:
@@ -13,6 +24,24 @@ class Voix:
     def __init__(self):
         self.disponible = all(importlib.util.find_spec(m) for m in ("faster_whisper", "sounddevice"))
         self.modele, self.flux, self.sons, self.verrou = None, None, [], threading.Lock()
+        self.bouche = None
+
+    def dire(self, texte):
+        """Lit un texte avec la voix de Windows, sans attendre la fin ; une chaîne vide fait taire."""
+        if not self.bouche:
+            if not texte:
+                return
+            from comtypes.client import CreateObject
+
+            self.bouche = CreateObject("SAPI.SpVoice")
+            francaises = self.bouche.GetVoices("Language=40C")
+            if francaises.Count:
+                self.bouche.Voice = francaises.Item(0)
+        # 1 sans attendre, 2 coupe la phrase en cours, 16 le texte n'est jamais lu comme des balises
+        self.bouche.Speak(re.sub(r"[«»]", "", texte).replace("\n", ". "), 1 | 2 | 16)
+
+    def parle(self):
+        return bool(self.bouche) and self.bouche.Status.RunningState == 2
 
     def charger(self):
         if not self.disponible:

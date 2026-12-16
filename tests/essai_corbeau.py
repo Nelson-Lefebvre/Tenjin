@@ -28,6 +28,8 @@ while not (h := next((h for h, t in vue.fenetres() if t == "Courrier de test"), 
     time.sleep(0.05)
 tk_ = tk.Tk()
 c = corbeau.Corbeau(tk_)
+dits, c.voix.dire = [], lambda t: dits.append(t)  # sans bruit
+c.r["voix_haute"] = False
 c.demarrer()
 
 
@@ -80,6 +82,15 @@ try:
         attendre(fin)
         c.viser = viser
     assert lu()["sent"] == banc.MAIL, lu()
+    # Rien à voix haute sans demande ; « parle » et « tais-toi » règlent la voix, « à voix haute » vaut une fois
+    assert not any(dits), dits
+    c.demande("Que dit le message reçu ? Réponds à voix haute.")
+    attendre(lambda: not c.tache)
+    assert dits[-1] and not c.haute, dits
+    c.demande("Parle à voix haute.")
+    assert c.r["voix_haute"] and dits[-1]
+    c.demande("Tais-toi.")
+    assert not c.r["voix_haute"] and not dits[-1]
     # Double Échap arrête une question en attente
     c.demande("Supprime ce message.")
     attendre(lambda: c.question)
@@ -90,6 +101,6 @@ try:
         pause(0.06)
     attendre(lambda: not c.tache)
     assert not lu()["deleted"] and c.etat == "arrete", (c.etat, lu())
-    print("raccourcis, saisie, voix, oui à la voix et double Échap : bons")
+    print("raccourcis, saisie, voix, oui à la voix, voix haute et double Échap : bons")
 finally:
     p.kill()

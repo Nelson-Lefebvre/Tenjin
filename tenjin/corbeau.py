@@ -8,11 +8,12 @@ import time
 import tkinter as tk
 from ctypes import wintypes
 
+from comtypes import COMError
 from PIL import Image, ImageDraw, ImageFont
 
 from . import boucle, gardes, reglages, vue
 from .cerveau import CerveauAbsent, Ollama, decrire
-from .voix import Voix
+from .voix import Voix, volonte
 
 user32, gdi32 = ctypes.windll.user32, ctypes.windll.gdi32
 POSES = pathlib.Path(__file__).parent / "poses"
@@ -105,6 +106,7 @@ class Corbeau:
         self.cible, self.vue_prete = None, None
         self.cerveau, self.voix = Ollama(self.r["modele"]), Voix()
         self.mode = self.r["mode"]
+        self.haute = False  # cette demande seulement ; le réglage « voix_haute » vaut pour toutes
         self.appui = self.esc = 0
         self.esc_bas = self.raccourci_bas = False
 
@@ -237,6 +239,7 @@ class Corbeau:
         for nom, mode in (("Demander à chaque action", gardes.DEMANDER), ("Auto : demander si c'est risqué", gardes.AUTO), ("Tout accepter pour la prochaine tâche", gardes.TOUT)):
             m.add_command(label=("● " if mode == self.mode else "○ ") + nom, command=lambda v=mode: self.changer_mode(v))
         m.add_separator()
+        m.add_command(label=("● " if self.r["voix_haute"] else "○ ") + "Répondre à voix haute", command=lambda: self.regler_voix(not self.r["voix_haute"]))
         m.add_command(label="Dormir (libère la carte graphique)", command=self.dormir)
         m.add_command(label="Quitter", command=self.tk.quit)
         m.tk_popup(e.x_root, e.y_root)
@@ -246,6 +249,20 @@ class Corbeau:
         if mode != gardes.TOUT:
             self.r["mode"] = mode
             reglages.garder(self.r)
+
+    def regler_voix(self, haute):
+        self.r["voix_haute"], self.haute = haute, False
+        reglages.garder(self.r)
+        self.dire("Je réponds à voix haute." if haute else "")
+        if not self.tache:
+            self.montrer("reussi" if haute else "repos", "Je réponds à voix haute. Dis « tais-toi » pour revenir aux bulles." if haute else "Je réponds dans ma bulle.", duree=4)
+
+    def dire(self, texte):
+        """À voix haute seulement si l'utilisateur l'a demandé ; la bulle, elle, est toujours là."""
+        try:
+            self.voix.dire(texte if self.haute or self.r["voix_haute"] else "")
+        except (OSError, COMError):  # Windows sans voix installée ou sans haut-parleur : la bulle suffit
+            pass
 
     def dormir(self):
         self.arreter()
@@ -316,6 +333,7 @@ class Corbeau:
         threading.Thread(target=preparer, daemon=True).start()
 
     def commencer_ecoute(self):
+        self.dire("")  # ne pas s'entendre soi-même
         self.viser(user32.GetForegroundWindow())
         try:
             self.voix.ecouter()
@@ -379,6 +397,8 @@ class Corbeau:
             if not self.tache:
                 self.montrer("echec", "Je n'ai rien entendu.", duree=3)
             return
+        if (haute := volonte(texte)) is not None:
+            return self.regler_voix(haute)
         mot = gardes.simple(texte).strip(" .!,")
         if self.question and mot in OUI | NON:
             return self._repondre(mot in OUI)
@@ -392,7 +412,7 @@ class Corbeau:
             return
         if not self.cible:
             return self.montrer("echec", "Je ne sais pas dans quelle fenêtre travailler.", duree=4)
-        self.entendu = texte
+        self.entendu, self.haute = texte, "a voix haute" in gardes.simple(texte)
         self.montrer("lit")
         self.tache = boucle.Tache(self.cerveau, self.cible, lambda *a: self.file.put(("dire", *a)), self._demander, self.mode)
         threading.Thread(target=lambda t=self.tache: self.file.put(("bilan", *self._lancer(t, texte))), daemon=True).start()
@@ -416,11 +436,13 @@ class Corbeau:
 
     def _repondre(self, oui):
         if self.question:
+            self.dire("")
             self.question, self.accord = None, oui
             self.montrer("pense")
             self.reponse.set()
 
     def arreter(self):
+        self.dire("")
         if self.voix.flux:
             self.voix.couper()
         if self.tache:
@@ -439,6 +461,7 @@ class Corbeau:
             elif m[0] == "question":
                 self.question = m[1]
                 self.montrer("demande", m[1], boutons=True)
+                self.dire(m[1])
                 self.aller(m[2])
             elif m[0] == "bilan":
                 self.tache = self.question = None
@@ -446,10 +469,12 @@ class Corbeau:
                     self.mode = self.r["mode"]
                 etat = "reussi" if m[1] else "arrete" if m[2].startswith("Arrêté") else "echec"
                 self.montrer(etat, m[2], duree=4 + len(m[2]) / 25)
+                self.dire(m[2])
+                self.haute = False
             elif m[0] == "appel":
                 m[1]()
         t = time.monotonic()
-        if self.fini_a and t > self.fini_a:
+        if self.fini_a and t > self.fini_a and not self.voix.parle():
             self.entendu = ""
             self.montrer("repos")
             self.but = self._perchoir()

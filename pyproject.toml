@@ -14,3 +14,6 @@ voix = ["faster-whisper>=1.1", "sounddevice>=0.5", "nvidia-cublas-cu12", "nvidia
 packages = ["tenjin"]
 
 [tool.uv.workspace]
+
+[tool.setuptools.package-data]
+tenjin = ["poses/*.png"]

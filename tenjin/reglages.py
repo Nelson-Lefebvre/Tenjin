@@ -4,7 +4,7 @@ import os
 import pathlib
 
 FICHIER = pathlib.Path(os.environ["APPDATA"]) / "Tenjin" / "reglages.json"
-DEFAUT = {"modele": "qwen3.5:9b", "mode": "auto", "touche_voix": 0xA3, "perchoir": None}  # 0xA3 : Ctrl droit
+DEFAUT = {"modele": "qwen3.5:9b", "mode": "auto", "touche_voix": 0xA3, "perchoir": None, "voix_haute": False}  # 0xA3 : Ctrl droit
 
 
 def charger():
