@@ -36,7 +36,8 @@ L'enregistrement du brouillon prend 1,5 s dans l'appli elle-même. Les lignes MC
 
 ## Limites
 
-- Une seule appli, factice et très lisible. Aucune vraie appli.
+- Une seule appli, factice et très lisible. Les vraies applis sont dans [le prototype de vision](../2026-12-16-vision/README.md).
+- L’identité utilisée ici (identifiant ou nom) est trop faible : 73 % d’ambiguïté dans l’Explorateur.
 - 1 à 6 essais par case : des ordres de grandeur, pas des statistiques.
 - Une seule injection, faible et fixe. Qu'elle n'ait pas été suivie ne prouve rien.
 - Les 120 étiquettes de boutons sont synthétiques (`labels.json`).

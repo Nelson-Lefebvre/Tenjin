@@ -1,0 +1,102 @@
+# Prototype jetable : voir l'écran sans LLM
+
+Écrit le 16 décembre 2026. Question : que faire quand l'accessibilité Windows ne renvoie rien ?
+
+## 1. L'arbre d'accessibilité ne suffit pas
+
+Comptes seulement, aucun contenu lu ni gardé. Une machine, des fenêtres déjà ouvertes.
+
+| Appli visible | Éléments | Conclusion |
+|---|---|---|
+| Chrome | 1 562 par l'API Windows, 207 par Cua Driver (liste tronquée) | Lisible |
+| Explorateur | 224 (tronqué) | Lisible |
+| VS Code, instance neuve | 13, puis 160 quelques secondes après la première question | L'arbre **se réveille** quand on l'interroge |
+| Discord | 7, même après plusieurs essais | **Aveugle** |
+| Steam | 3, même après plusieurs essais | **Aveugle** |
+
+Avec `--force-renderer-accessibility`, VS Code donne ses 162 éléments dès la première lecture. Non essayé sur Discord : il faudrait le relancer.
+
+## 2. Trouver les éléments dans les pixels
+
+7 interfaces web publiques en 1920×1080, 548 éléments cliquables. La page donne elle-même la bonne réponse. « Trouvé » : cliquer au centre de la zone tombe dans l'élément, et la zone n'est pas un grand panneau.
+
+| Méthode | Trouvés | Icônes seules | Temps |
+|---|---|---|---|
+| Vision classique (contours, groupes de pixels) | **76 %** | 56 % | **24 ms, processeur** |
+| OCR de Windows | 51 % | 10 % | 110 ms |
+| UI-DETR-1, détecteur neuronal | 57 % | **61 %** | 27 ms, carte graphique |
+| Vision classique + OCR | 79 % | 56 % | 190 ms |
+
+Sur VS Code : 92 % par la vision classique. Hacker News, très dense, tire tout le monde vers le bas. Environ 4 zones sur 10 ne correspondent à rien de cliquable : cette méthode propose, elle ne décide pas.
+
+## 3. Retrouver un bouton déjà appris par son image
+
+5 sites, jusqu'à 40 boutons par site, recherche dans tout l’écran en 30 à 60 ms selon la charge de la machine.
+
+| Changement | Retrouvé | Refusé | Mauvais clic |
+|---|---|---|---|
+| Aucun | 96 % | 4 % | 0 |
+| Page défilée | 86 % | 14 % | 0 |
+| Fenêtre plus étroite | 88 % | 12 % | 0 |
+| Mode sombre | 59 % | 41 % | 0 |
+| Zoom 110 % | 2 % | 98 % | 0 |
+| Bouton absent (500 essais) | | 100 % | 0 |
+
+La règle : ressemblance d'au moins 0,9, et nettement devant la deuxième meilleure position. Sinon, refuser. Zéro erreur sur 1 407 essais, ce qui ne prouve pas zéro erreur partout.
+
+## 4. Reconnaître un élément dans l'arbre
+
+Part des éléments actionnables qui partagent leur identité avec un autre :
+
+| Clé | Explorateur | Chrome |
+|---|---|---|
+| Identifiant **ou** nom (premier prototype) | 73 % | 33 % |
+| Identifiant et nom | 63 % | 7 % |
+| Identifiant, nom et 3 parents | **0 %** | **7 %** |
+
+La première clé était donc mauvaise. Si l'identité reste ambiguë, il faut refuser.
+
+## 5. Agir dans une fenêtre aveugle
+
+Fenêtre Chrome jetable : une seule image dessinée, accessibilité coupée. Le bouton est repéré par sa couleur dans la capture. C'est la page elle-même qui confirme le clic et le texte reçus.
+
+| Situation | Capture | Clic en arrière-plan | Frappe en arrière-plan | Frappe au premier plan |
+|---|---|---|---|---|
+| Visible, sans le focus (3 essais) | Oui | **Oui, 3/3** | Refusée | Oui, 70 à 80 ms, focus rendu 3/3 |
+| Entièrement recouverte (2 essais) | **Vide** | Impossible | | |
+| Recouverte, lancée avec `--disable-features=CalculateNativeWinOcclusion` (2 essais) | Oui | **Oui, 2/2** | Refusée | Oui, 106 ms, 1 essai ; focus non rendu |
+
+- **Une fenêtre Chromium recouverte arrête de se dessiner.** Il faut donc qu'elle reste visible, ou qu'elle ait été lancée avec cette option.
+- Un clic marche sans voler le focus. Pour écrire, il faut le prendre un instant.
+- Dans l'essai où le focus n'a pas été rendu, il avait déjà changé avant la frappe. Cause non cherchée.
+
+Discord et Steam n'ont pas été touchés : qu'ils réagissent pareil est probable, pas vérifié.
+
+## 6. Ce qui n'a pas marché
+
+`multilingual-e5-small`, petit modèle de texte, 3 ms par demande :
+
+- relier une demande au bon bouton : 10 sur 20 (14 sur 20 dans les trois premiers) ;
+- juger le risque d'un clic : pas mieux que les règles sans rater un bouton dangereux.
+
+Écarté de la v1.
+
+## Limites
+
+- Les pages web remplacent ici les applis de bureau : leur vérité terrain est connue, celle de Discord ne l'est pas.
+- Aucun clic n'a été fait dans une vraie appli aveugle, seulement dans la fenêtre jetable.
+- Les captures ne sont pas publiées : ce sont des pages de tiers. `pages.py` et `anchors.py --shoot` les refont, les chiffres bougeront un peu.
+
+## Relancer
+
+```
+uv pip install playwright opencv-python-headless numpy winrt-runtime winrt-Windows.Media.Ocr winrt-Windows.Graphics.Imaging winrt-Windows.Storage.Streams winrt-Windows.Globalization winrt-Windows.Foundation winrt-Windows.Foundation.Collections
+python pages.py            # créer d'abord le dossier shots/
+python bench.py
+python anchors.py --shoot
+python realapps.py CHEMIN/cua-driver.exe
+python ident.py CHEMIN/cua-driver.exe
+python aveugle.py CHEMIN/cua-driver.exe --visible
+```
+
+Le détecteur demande en plus `rfdetr`, PyTorch et le fichier [UI-DETR-1](https://huggingface.co/racineai/UI-DETR-1) (MIT). `detecteur.py` le charge sans exécuter le code qu'un tel fichier peut contenir.

@@ -3,3 +3,6 @@ __pycache__/
 state*.json
 log-a.json
 mcp-a.json
+shots/
+clean.pth
+model.pth
