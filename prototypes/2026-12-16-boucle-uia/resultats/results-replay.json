@@ -1,0 +1,44 @@
+[
+ {
+  "case": "same screen",
+  "end": "done",
+  "total_s": 3.1927456000003076,
+  "ok": true
+ },
+ {
+  "case": "rows shifted",
+  "end": "done",
+  "total_s": 3.8457413000005545,
+  "ok": true
+ },
+ {
+  "case": "same screen",
+  "end": "done",
+  "total_s": 3.735762500000419,
+  "ok": true
+ },
+ {
+  "case": "rows shifted",
+  "end": "done",
+  "total_s": 3.8064672999998947,
+  "ok": true
+ },
+ {
+  "case": "same screen",
+  "end": "done",
+  "total_s": 3.7862984000003053,
+  "ok": true
+ },
+ {
+  "case": "rows shifted",
+  "end": "done",
+  "total_s": 3.869653699999617,
+  "ok": true
+ },
+ {
+  "case": "button missing",
+  "end": "fallback to model: 'Enregistrer le brouillon' found 0 times",
+  "total_s": 1.6168242000003374,
+  "ok": false
+ }
+]

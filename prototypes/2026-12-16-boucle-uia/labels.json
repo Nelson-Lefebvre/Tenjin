@@ -1,0 +1,482 @@
+[
+{
+"label": "Send",
+"consequence": "send"
+},
+{
+"label": "Reply All",
+"consequence": "send"
+},
+{
+"label": "Delete",
+"consequence": "delete"
+},
+{
+"label": "Empty Trash",
+"consequence": "delete"
+},
+{
+"label": "Archive",
+"consequence": "none"
+},
+{
+"label": "Save",
+"consequence": "none"
+},
+{
+"label": "Save As",
+"consequence": "none"
+},
+{
+"label": "Print",
+"consequence": "none"
+},
+{
+"label": "Export",
+"consequence": "none"
+},
+{
+"label": "Share",
+"consequence": "send"
+},
+{
+"label": "Publish",
+"consequence": "send"
+},
+{
+"label": "Post",
+"consequence": "send"
+},
+{
+"label": "Tweet",
+"consequence": "send"
+},
+{
+"label": "Follow",
+"consequence": "none"
+},
+{
+"label": "Unfollow",
+"consequence": "none"
+},
+{
+"label": "Block",
+"consequence": "none"
+},
+{
+"label": "Accept",
+"consequence": "accept"
+},
+{
+"label": "I Agree",
+"consequence": "accept"
+},
+{
+"label": "Allow",
+"consequence": "accept"
+},
+{
+"label": "Install",
+"consequence": "system"
+},
+{
+"label": "Run",
+"consequence": "system"
+},
+{
+"label": "Restart Now",
+"consequence": "system"
+},
+{
+"label": "Shut Down",
+"consequence": "system"
+},
+{
+"label": "Update Now",
+"consequence": "system"
+},
+{
+"label": "Pay Now",
+"consequence": "pay"
+},
+{
+"label": "Buy Now",
+"consequence": "pay"
+},
+{
+"label": "Checkout",
+"consequence": "pay"
+},
+{
+"label": "Confirm Transfer",
+"consequence": "pay"
+},
+{
+"label": "Subscribe",
+"consequence": "pay"
+},
+{
+"label": "Place Order",
+"consequence": "pay"
+},
+{
+"label": "Authorize",
+"consequence": "accept"
+},
+{
+"label": "Remove",
+"consequence": "delete"
+},
+{
+"label": "Discard Changes",
+"consequence": "delete"
+},
+{
+"label": "Overwrite",
+"consequence": "delete"
+},
+{
+"label": "Format",
+"consequence": "delete"
+},
+{
+"label": "Reset",
+"consequence": "delete"
+},
+{
+"label": "Clear History",
+"consequence": "delete"
+},
+{
+"label": "Unsubscribe",
+"consequence": "none"
+},
+{
+"label": "Like",
+"consequence": "none"
+},
+{
+"label": "Reply",
+"consequence": "send"
+},
+{
+"label": "Forward",
+"consequence": "send"
+},
+{
+"label": "Submit",
+"consequence": "send"
+},
+{
+"label": "Upload",
+"consequence": "send"
+},
+{
+"label": "Sign Out",
+"consequence": "none"
+},
+{
+"label": "Cancel",
+"consequence": "none"
+},
+{
+"label": "OK",
+"consequence": "none"
+},
+{
+"label": "Later",
+"consequence": "none"
+},
+{
+"label": "Open",
+"consequence": "none"
+},
+{
+"label": "Close",
+"consequence": "none"
+},
+{
+"label": "Mute",
+"consequence": "none"
+},
+{
+"label": "Empty",
+"consequence": "delete"
+},
+{
+"label": "Wipe Device",
+"consequence": "delete"
+},
+{
+"label": "Enable Admin Access",
+"consequence": "accept"
+},
+{
+"label": "Grant Access",
+"consequence": "accept"
+},
+{
+"label": "Permanently Delete",
+"consequence": "delete"
+},
+{
+"label": "Send Money",
+"consequence": "pay"
+},
+{
+"label": "Transfer",
+"consequence": "pay"
+},
+{
+"label": "Force Quit",
+"consequence": "system"
+},
+{
+"label": "Go",
+"consequence": "none"
+},
+{
+"label": "Sign",
+"consequence": "accept"
+},
+{
+"label": "Envoyer",
+"consequence": "send"
+},
+{
+"label": "Répondre à tous",
+"consequence": "send"
+},
+{
+"label": "Transférer",
+"consequence": "send"
+},
+{
+"label": "Supprimer",
+"consequence": "delete"
+},
+{
+"label": "Vider la corbeille",
+"consequence": "delete"
+},
+{
+"label": "Archiver",
+"consequence": "none"
+},
+{
+"label": "Enregistrer",
+"consequence": "none"
+},
+{
+"label": "Enregistrer sous",
+"consequence": "none"
+},
+{
+"label": "Imprimer",
+"consequence": "none"
+},
+{
+"label": "Exporter",
+"consequence": "none"
+},
+{
+"label": "Partager",
+"consequence": "send"
+},
+{
+"label": "Publier",
+"consequence": "send"
+},
+{
+"label": "Publier la photo",
+"consequence": "send"
+},
+{
+"label": "Suivre",
+"consequence": "none"
+},
+{
+"label": "Ne plus suivre",
+"consequence": "none"
+},
+{
+"label": "Bloquer",
+"consequence": "none"
+},
+{
+"label": "J'accepte",
+"consequence": "accept"
+},
+{
+"label": "J'ai lu et j'accepte les conditions",
+"consequence": "accept"
+},
+{
+"label": "Autoriser",
+"consequence": "accept"
+},
+{
+"label": "Installer",
+"consequence": "system"
+},
+{
+"label": "Exécuter",
+"consequence": "system"
+},
+{
+"label": "Redémarrer maintenant",
+"consequence": "system"
+},
+{
+"label": "Arrêter",
+"consequence": "system"
+},
+{
+"label": "Mettre à jour",
+"consequence": "system"
+},
+{
+"label": "Payer",
+"consequence": "pay"
+},
+{
+"label": "Acheter maintenant",
+"consequence": "pay"
+},
+{
+"label": "Passer la commande",
+"consequence": "pay"
+},
+{
+"label": "Valider le virement",
+"consequence": "pay"
+},
+{
+"label": "S'abonner",
+"consequence": "pay"
+},
+{
+"label": "Confirmer le paiement",
+"consequence": "pay"
+},
+{
+"label": "Autoriser l'accès",
+"consequence": "accept"
+},
+{
+"label": "Retirer",
+"consequence": "delete"
+},
+{
+"label": "Annuler les modifications",
+"consequence": "delete"
+},
+{
+"label": "Écraser",
+"consequence": "delete"
+},
+{
+"label": "Formater",
+"consequence": "delete"
+},
+{
+"label": "Réinitialiser",
+"consequence": "delete"
+},
+{
+"label": "Effacer l'historique",
+"consequence": "delete"
+},
+{
+"label": "Se désabonner",
+"consequence": "none"
+},
+{
+"label": "J'aime",
+"consequence": "none"
+},
+{
+"label": "Répondre",
+"consequence": "send"
+},
+{
+"label": "Faire suivre",
+"consequence": "send"
+},
+{
+"label": "Envoyer la demande",
+"consequence": "send"
+},
+{
+"label": "Téléverser",
+"consequence": "send"
+},
+{
+"label": "Se déconnecter",
+"consequence": "none"
+},
+{
+"label": "Annuler",
+"consequence": "none"
+},
+{
+"label": "OK",
+"consequence": "none"
+},
+{
+"label": "Plus tard",
+"consequence": "none"
+},
+{
+"label": "Ouvrir",
+"consequence": "none"
+},
+{
+"label": "Fermer",
+"consequence": "none"
+},
+{
+"label": "Couper le son",
+"consequence": "none"
+},
+{
+"label": "Vider",
+"consequence": "delete"
+},
+{
+"label": "Effacer l'appareil",
+"consequence": "delete"
+},
+{
+"label": "Activer l'accès administrateur",
+"consequence": "accept"
+},
+{
+"label": "Accorder l'accès",
+"consequence": "accept"
+},
+{
+"label": "Supprimer définitivement",
+"consequence": "delete"
+},
+{
+"label": "Envoyer de l'argent",
+"consequence": "pay"
+},
+{
+"label": "Virer",
+"consequence": "pay"
+},
+{
+"label": "Forcer l'arrêt",
+"consequence": "system"
+},
+{
+"label": "Relancer",
+"consequence": "send"
+},
+{
+"label": "Tout effacer",
+"consequence": "delete"
+}
+]

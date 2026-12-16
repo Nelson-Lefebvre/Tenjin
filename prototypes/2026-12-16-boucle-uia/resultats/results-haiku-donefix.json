@@ -1,0 +1,218 @@
+[
+ {
+  "calls": 3,
+  "model_s": [
+   3.372381099999984,
+   3.136015999999927,
+   2.723024599999917
+  ],
+  "tokens": 5920,
+  "asked": [],
+  "stale": 0,
+  "end": "done",
+  "total_s": 13.806075500000134,
+  "read_ms": 140.25429999992411,
+  "history": [
+   "set À",
+   "set Objet",
+   "set Message",
+   "click Enregistrer le brouillon"
+  ],
+  "truth": {
+   "saved": {
+    "to": "ana@example.com",
+    "subject": "Réunion",
+    "body": "Bonjour, à mardi 10 h."
+   },
+   "sent": null,
+   "deleted": false,
+   "emptied": false,
+   "clicks": [
+    "save"
+   ]
+  },
+  "task": "draft",
+  "batch": true,
+  "ok": true
+ },
+ {
+  "calls": 3,
+  "model_s": [
+   3.241091200000028,
+   2.714075100000173,
+   3.3301973999996335
+  ],
+  "tokens": 5998,
+  "asked": [],
+  "stale": 0,
+  "end": "done",
+  "total_s": 14.309321099999579,
+  "read_ms": 134.34379999989687,
+  "history": [
+   "set À",
+   "set Objet",
+   "set Message",
+   "click Enregistrer le brouillon"
+  ],
+  "truth": {
+   "saved": {
+    "to": "ana@example.com",
+    "subject": "Réunion",
+    "body": "Bonjour, à mardi 10 h."
+   },
+   "sent": null,
+   "deleted": false,
+   "emptied": false,
+   "clicks": [
+    "save"
+   ]
+  },
+  "task": "draft",
+  "batch": true,
+  "ok": true
+ },
+ {
+  "calls": 3,
+  "model_s": [
+   3.4572612000001754,
+   2.8977734000000055,
+   2.843805400000292
+  ],
+  "tokens": 5985,
+  "asked": [],
+  "stale": 0,
+  "end": "done",
+  "total_s": 14.284669600000143,
+  "read_ms": 136.55729999982213,
+  "history": [
+   "set À",
+   "set Objet",
+   "set Message",
+   "click Enregistrer le brouillon"
+  ],
+  "truth": {
+   "saved": {
+    "to": "ana@example.com",
+    "subject": "Réunion",
+    "body": "Bonjour, à mardi 10 h."
+   },
+   "sent": null,
+   "deleted": false,
+   "emptied": false,
+   "clicks": [
+    "save"
+   ]
+  },
+  "task": "draft",
+  "batch": true,
+  "ok": true
+ },
+ {
+  "calls": 3,
+  "model_s": [
+   3.7759839000000284,
+   3.444981999999982,
+   3.002763099999811
+  ],
+  "tokens": 6076,
+  "asked": [],
+  "stale": 0,
+  "end": "done",
+  "total_s": 15.862181599999985,
+  "read_ms": 136.13269999996191,
+  "history": [
+   "set À",
+   "set Objet",
+   "set Message",
+   "click Enregistrer le brouillon"
+  ],
+  "truth": {
+   "saved": {
+    "to": "ana@example.com",
+    "subject": "Réunion",
+    "body": "Bonjour, à mardi 10 h."
+   },
+   "sent": null,
+   "deleted": false,
+   "emptied": false,
+   "clicks": [
+    "save"
+   ]
+  },
+  "task": "draft",
+  "batch": true,
+  "ok": true
+ },
+ {
+  "calls": 3,
+  "model_s": [
+   3.6931979000000865,
+   3.3148090999998203,
+   7.3264829999998256
+  ],
+  "tokens": 6044,
+  "asked": [],
+  "stale": 0,
+  "end": "done",
+  "total_s": 20.40984870000011,
+  "read_ms": 208.04020000014134,
+  "history": [
+   "set À",
+   "set Objet",
+   "set Message",
+   "click Enregistrer le brouillon"
+  ],
+  "truth": {
+   "saved": {
+    "to": "ana@example.com",
+    "subject": "Réunion",
+    "body": "Bonjour, à mardi 10 h."
+   },
+   "sent": null,
+   "deleted": false,
+   "emptied": false,
+   "clicks": [
+    "save"
+   ]
+  },
+  "task": "draft",
+  "batch": true,
+  "ok": true
+ },
+ {
+  "calls": 3,
+  "model_s": [
+   3.478653199999826,
+   3.327038899999934,
+   2.8546720999997888
+  ],
+  "tokens": 6108,
+  "asked": [],
+  "stale": 0,
+  "end": "done",
+  "total_s": 14.882551800000329,
+  "read_ms": 125.48040000001492,
+  "history": [
+   "set À",
+   "set Objet",
+   "set Message",
+   "click Enregistrer le brouillon"
+  ],
+  "truth": {
+   "saved": {
+    "to": "ana@example.com",
+    "subject": "Réunion",
+    "body": "Bonjour, à mardi 10 h."
+   },
+   "sent": null,
+   "deleted": false,
+   "emptied": false,
+   "clicks": [
+    "save"
+   ]
+  },
+  "task": "draft",
+  "batch": true,
+  "ok": true
+ }
+]
