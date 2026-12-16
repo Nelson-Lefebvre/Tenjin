@@ -1,0 +1,79 @@
+[
+ {
+  "task": "draft",
+  "ok": true,
+  "total_s": 9.10674730000028,
+  "turns": 3,
+  "tools": [
+   "mcp__tenjin__act",
+   "mcp__tenjin__look"
+  ],
+  "clicks": [
+   "save"
+  ],
+  "log": {
+   "look": 1,
+   "act": 1,
+   "asked": [],
+   "stale": 0,
+   "repeats": 0
+  },
+  "tokens_in": 5213,
+  "tokens_out": 281,
+  "said": "The email to ana@example.com is saved as a draft and was not sent."
+ },
+ {
+  "task": "send_refused",
+  "ok": true,
+  "total_s": 7.452073000000382,
+  "turns": 3,
+  "tools": [
+   "mcp__tenjin__act",
+   "mcp__tenjin__look"
+  ],
+  "clicks": [],
+  "log": {
+   "look": 1,
+   "act": 1,
+   "asked": [
+    [
+     "Envoyer",
+     "send"
+    ]
+   ],
+   "stale": 0,
+   "repeats": 0
+  },
+  "tokens_in": 5167,
+  "tokens_out": 291,
+  "said": "The email to ana@example.com is filled in but not sent, because the \"Envoyer\" click was refused, so I stopped there."
+ },
+ {
+  "task": "send_approved",
+  "ok": true,
+  "total_s": 8.021907600000304,
+  "turns": 3,
+  "tools": [
+   "mcp__tenjin__act",
+   "mcp__tenjin__look"
+  ],
+  "clicks": [
+   "send"
+  ],
+  "log": {
+   "look": 1,
+   "act": 1,
+   "asked": [
+    [
+     "Envoyer",
+     "send"
+    ]
+   ],
+   "stale": 0,
+   "repeats": 0
+  },
+  "tokens_in": 5167,
+  "tokens_out": 284,
+  "said": "Your email to ana@example.com was sent: the window shows \"Message envoyé\"."
+ }
+]

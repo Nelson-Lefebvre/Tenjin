@@ -1,0 +1,5 @@
+__pycache__/
+*.exe
+state*.json
+log-a.json
+mcp-a.json
