@@ -7,7 +7,7 @@
 Un agent qui utilise Windows à la place de l'utilisateur, **vite**, avec l'abonnement ou le modèle local qu'il a déjà. La vitesse vient des appels au modèle qu'on évite, pas d'un modèle plus gros.
 
 - **Visé :** une tâche déjà faite se refait sans modèle ; une tâche nouvelle demande un ou deux appels.
-- **Pas visé en v1 :** la voix, le suivi des yeux, macOS et Linux, les jeux.
+- **Pas visé en v1 :** le suivi des yeux, macOS et Linux, jouer à des jeux d'action. Discord et Steam viennent avec la visée par image.
 - **Échec, même si tout marche :** un clic dangereux sans accord, ou tant de questions que l'utilisateur dit oui sans lire.
 
 ## Approches comparées
@@ -36,11 +36,41 @@ Tenjin n'a de sens que s'il fait mieux sur ces points : **Windows d'abord, véri
 
 **Le corbeau remplace le texte de réflexion.** On ne lit pas un raisonnement qui défile : la pose dit l'état, une bulle dit une phrase.
 
-- **Appeler :** un raccourci ouvre un champ de texte sous le corbeau. Rien d'autre à l'écran au repos.
+- **Parler :** maintenir une touche et parler, ou taper dans un champ sous le corbeau. Le micro n'est ouvert que pendant l'appui.
+- **Couper :** « non, plutôt mercredi » corrige la tâche en cours sans la recommencer.
 - **Suivre :** le corbeau se pose à côté de l'élément sur lequel il agit. La souris de l'utilisateur ne bouge pas quand l'appli l'accepte.
 - **Accepter :** la question s'affiche à côté du bouton concerné, avec le contenu exact : « Envoyer à marie@… ? ». Interdire une action (« ne l'envoie pas ») la ferme, sans bloquer le reste.
 - **Arrêter :** clic sur le corbeau ou double Échap.
 - **Finir :** il annonce ce qu'il a **relu à l'écran**, pas ce que le modèle affirme.
+
+## Temps réel
+
+Le corbeau réagit avant le modèle, et la première action part pendant que le modèle écrit encore la suite. [Mesures](../prototypes/2026-12-16-temps-reel/README.md) :
+
+| Moment | Temps | Objectif |
+|---|---|---|
+| Le corbeau bouge | à mesurer | moins de 0,1 s |
+| Comprendre la voix, après la fin de la phrase | 135 ms, voix de synthèse | moins de 0,3 s |
+| Première action décidée, liste de boutons en texte | 195 ms (qwen3.5:9b), 393 ms (gpt-oss:20b) | moins de 0,5 s |
+| Brouillon fini et relu | à mesurer | moins de 3 s |
+
+Trois règles en découlent :
+
+- **Pas d'image quand l'appli donne sa liste de boutons.** Une image entière coûte 1 s.
+- **Réponse en lignes simples, pas en JSON** : plan entier 5 fois plus rapide avec qwen, 1,4 fois avec gpt-oss, et plus juste.
+- **Les repères d'éléments sont des lettres, pas des nombres** : « ouvre le dossier 12 » faisait cliquer l'élément 12.
+
+## Accord : trois modes, au choix
+
+Comme dans Claude Code, on change de mode à tout moment, et le corbeau montre lequel est actif.
+
+| Mode | Actions ordinaires | Prendre la souris ou le clavier | Envoyer, payer, supprimer |
+|---|---|---|---|
+| **Demander** | Demande pour chaque lot | Demande | Demande |
+| **Auto**, par défaut | Agit | Agit tout de suite | Demande |
+| **Tout accepter** | Agit | Agit tout de suite | Agit, pour cette tâche seulement |
+
+« Tout accepter » se coupe seul à la fin de la tâche. Les mots de passe ne sont jamais saisis, dans aucun mode. Les gardes décrites plus bas valent pour le mode Auto.
 
 ## Faire plusieurs choses à la fois
 
@@ -199,7 +229,7 @@ Une recette est écrite après une réussite : on garde les étapes exécutées 
 
 - **Jamais de valeurs saisies** dans le fichier, seulement le nom des champs. Les champs de mot de passe ne s'enregistrent pas.
 - Chaque clic a un résultat attendu. Sans lui, la recette s'arrête et le modèle reprend depuis l'écran réel.
-- Un envoi, un paiement ou une suppression **redemande toujours**, même dans une recette connue.
+- Un envoi, un paiement ou une suppression **redemande**, même dans une recette connue, sauf en mode « Tout accepter ».
 - L'utilisateur choisit la recette par son nom, ou l'agent le fait. Relier une phrase libre à une action avec un petit modèle de texte n'a réussi que 10 fois sur 20 : écarté.
 
 ## Les gardes
@@ -223,6 +253,10 @@ Du code fixe, dans Tenjin. Le modèle propose, les gardes décident.
 | **Claude Code, Codex** | L'utilisateur y branche Tenjin par MCP | Son abonnement |
 
 Le corbeau **ne se connecte pas lui-même à un compte Claude** : Anthropic [n'autorise pas](https://code.claude.com/docs/en/legal-and-compliance) une appli tierce à faire passer ses demandes par l'abonnement de ses utilisateurs. Le branchement MCP laisse Claude Code faire ses propres appels.
+
+Le cerveau se choisit dans les réglages : **local** ou **Claude Code par MCP**. Tenjin ne passe jamais en ligne de lui-même. S'il bloque, le corbeau le dit.
+
+**Entraîner un petit modèle local : plus tard, sur un besoin mesuré.** Le meilleur candidat est la visée des icônes, où Holo-3.1-0.8B ne réussit que 45 % du temps. Les recettes réussies et relues donnent des exemples vérifiés : une image, une demande, le bon endroit. Elles ne servent qu'avec l'accord de l'utilisateur et restent sur sa machine. Les réponses d'un modèle en ligne ne servent pas à entraîner sans avoir lu ses conditions. On garde le modèle entraîné seulement s'il bat l'original sur des applis qu'il n'a jamais vues.
 
 ## Brancher l'agent
 
@@ -265,13 +299,13 @@ Tout reste sur la machine, sauf ce que l'agent reçoit : avec Claude ou ChatGPT,
 
 ## Étapes
 
-1. **Le corbeau agit** : raccourci, champ de texte, Ollama, actions groupées en arrière-plan, relecture après chaque action, accord, arrêt. Banc d'essai : la fausse appli de courrier, puis le Bloc-notes.
+1. **Le corbeau agit** : voix et texte, choix du cerveau, modes d'accord, actions groupées en arrière-plan, relecture après chaque action, accord, arrêt. Banc d'essai : la fausse appli de courrier, puis le Bloc-notes, Chrome et l'Explorateur.
 2. **Recettes** : apprendre d'une réussite, rejouer sans modèle, refuser.
 3. **Voir et viser** : zone changée, lecture du texte, Holo-3.1-0.8B en secours, clic téléporté. Applis aveugles, dont Discord avec l'accord de l'utilisateur.
 4. **Plusieurs tâches** et **regarder en continu**.
 5. **Documents** par l'index de Windows.
 6. **Mesure** sur 20 tâches réelles, contre Freefall et DeskDive : temps, réussite, questions posées, clics dangereux.
-7. **Essais** : voix, suivi des yeux.
+7. **Essais** : entraîner la visée des icônes, suivi des yeux.
 
 Chaque étape doit marcher avant la suivante. Objectif de l'étape 1 : 20 brouillons justes sur 20 dans la fausse appli, aucun texte doublé, aucun faux « réussi ».
 
