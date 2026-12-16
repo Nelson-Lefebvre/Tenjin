@@ -61,7 +61,20 @@ Selon OpenAI (*auteurs*) : macOS seulement, Windows « bientôt » ; offres Pro 
 - Temps de réaction 17 à 26 fois plus court qu'avant avec le même modèle. Environ 2 minutes par tâche contre 11 sur OSWorld 2.1, à précision semblable. **Le gain vient de la boucle, pas d'un modèle plus intelligent.**
 - macOS 26 minimum ; autorisations d'enregistrement d'écran, de contrôle et de micro.
 - Usage limité : de 5 à 25 heures par semaine selon l'offre.
-- Non publié : cadence et taille de la vidéo, format des actions, temps en millisecondes, résultats d'injection propres à Skydive.
+- Il commence à agir pendant que l'utilisateur parle encore. Il a son propre curseur, et la souris de l'utilisateur reste prioritaire. La vitesse d'action se règle : lente, équilibrée ou rapide.
+- Non trouvé dans le texte des pages : cadence et taille de la vidéo, format des actions, segmentation, usage de l'accessibilité, résultats d'injection propres à Skydive.
+- Un [clone ouvert](https://github.com/Rikinshah787/open-skydive) cite 271 ms et 178 ms de réaction comme chiffres publiés, contre 4 507 ms avant. Les rapports collent aux 17 et 26 fois d'OpenAI, mais nous n'avons pas retrouvé ces millisecondes dans le texte de la page.
+
+**Les clones ouverts**, vus le 16 décembre 2026, deux jours après l'annonce :
+
+| Projet | Licence | Comment il vise |
+|---|---|---|
+| [Freefall](https://github.com/walidboulanouar/freefall) | MIT | Accessibilité d'abord, puis modèle de visée. macOS ; Windows en aperçu |
+| [Open Skydive, en Rust](https://github.com/Rikinshah787/open-skydive) | Apache-2.0 | Le modèle nomme la cible, l'accessibilité corrige le point. Réflexe local sans modèle : 42 ms (*auteurs*) |
+| [opendive](https://github.com/BOT-HARI-01/opendive) | MIT | Coordonnées du modèle, puis comparaison de pixels avant de cliquer |
+| [winfall](https://github.com/PrabhashNandan78/winfall) | MIT | Windows, accessibilité |
+
+Leçon commune : **les grands modèles nomment bien et visent mal.** L'auteur d'Open Skydive a vu Gemini Live nommer le bon bouton 6 fois sur 6 et viser 240 à 440 points à côté. D'où nos deux boucles séparées.
 
 ## 4. Projets ouverts
 
@@ -105,6 +118,17 @@ Sur OSWorld V2, Agent S4 avec Qwen3.8-27B obtient 21,3 %, contre 13,0 % pour GPT
 | [TargetFinder](https://arxiv.org/abs/2607.19907) | non vérifiée | Détecteur pour interfaces de bureau, non testé |
 
 Détails : [prototype de vision](../prototypes/2026-12-16-vision/README.md).
+
+### Petits modèles qui visent
+
+| Modèle | Taille | Licence | Remarque |
+|---|---|---|---|
+| [Dexter-1](https://huggingface.co/SteelmanLabs/Dexter-1-0.8B) | 0,8 B | Apache-2.0 | Vidéo vers souris, une décision toutes les 133 ms (*auteurs*). **À essayer en premier** |
+| [Holo-3.1](https://huggingface.co/Hcompany/Holo-3.1-0.8B) | 0,8 B et 4 B | Apache-2.0 | Base de Dexter-1 |
+| [GroundGUI-8B](https://huggingface.co/PrentisAI/GroundGUI-8B) | 8 B | Apache-2.0 | 63,9 % sur ScreenSpot-Pro ([article](https://arxiv.org/abs/2610.19100), *auteurs*) |
+| [GroundAnything](https://huggingface.co/GroundingPI/GroundAnything) | 4 B | particulière, à lire | Décodage parallèle, 4,5 fois plus rapide que sa version classique ([article](https://arxiv.org/abs/2609.39600), *auteurs*) |
+
+[GroundCascade](https://arxiv.org/abs/2611.13177) (*auteurs*) confirme une idée utile : viser sur l'écran entier, puis sur un agrandissement, et ne demander un second avis que si les deux diffèrent.
 
 ## 6. Abonnements
 

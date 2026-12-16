@@ -20,6 +20,8 @@ Un agent qui utilise Windows à la place de l'utilisateur, **vite**, avec l'abon
 
 Au choix A s'ajoute le **rejeu de recettes**, qui marche aussi sans agent.
 
+**Pourquoi ne pas reprendre un clone existant ?** [Freefall](https://github.com/walidboulanouar/freefall) (MIT, créé le 15 décembre 2026) fait déjà beaucoup : voix, modes, serveur MCP, gardes. Il vise d'abord macOS. Son client Windows est un aperçu : le mode qui pilote la vraie souris y est refusé, et ses auteurs disent que cette partie n'a pas encore tourné sur un vrai bureau. Tenjin n'a de sens que s'il fait mieux sur trois points : **Windows d'abord, visée locale, recettes sans modèle**. Sa licence permet de réutiliser son code en gardant la mention d'origine. À réévaluer avant l’étape 5, le corbeau.
+
 ## Vue d'ensemble
 
 ```
@@ -37,6 +39,44 @@ Au choix A s'ajoute le **rejeu de recettes**, qui marche aussi sans agent.
   ou Ollama       (processus séparé)
   (tâche nouvelle seulement)
 ```
+
+## Voir et viser, le cœur de Tenjin
+
+Deux boucles séparées. **La lente décide quoi faire, la rapide trouve où et clique.** Le grand modèle ne donne jamais de coordonnées : il dit « clique sur Envoyer », et le code local trouve le bouton.
+
+```
+Boucle lente (0,5 à 9 s)     Claude, Ollama ou recette  -->  « clique sur Envoyer »
+                                                                    |
+Boucle rapide (quelques ms)  image > ce qui a changé > viser > garde > clic > vérifier
+                                 ^________________________________________|
+```
+
+**Viser, du plus rapide au plus lent.** On passe au suivant seulement si le précédent refuse.
+
+| Méthode | Temps | Résultat mesuré |
+|---|---|---|
+| Image apprise | 30 à 60 ms | 86 à 96 % en conditions proches, 0 mauvais clic sur 1 407 |
+| Accessibilité Windows | 40 à 180 ms | Exact quand l'appli répond |
+| Lire le texte à l'écran | 128 ms une fois par écran, puis 6 ms par demande | Texte : 67 % juste, 31 % refus, 3 % faux. Icônes : 3 % juste |
+| Petit modèle de visée | non mesuré | Prévu pour les icônes et les doublons |
+| Grand modèle avec capture | plusieurs secondes | Dernier recours |
+
+Les 3 % d'erreurs du texte sont trop pour un clic dangereux : celui-ci exige deux méthodes d'accord.
+
+**Cliquer.** Téléporter la souris, sans la faire glisser. Un seul envoi contient le déplacement et le clic.
+
+| Réaction, de l'apparition d'une cible au clic reçu | Médiane | Cibles en 6 s |
+|---|---|---|
+| **Souris téléportée** | **18 ms** | 269 et 288, aucune ratée |
+| Souris glissée en un quart de seconde | 278 ms | 21, aucune ratée |
+
+C'est un réflexe sur un carré rouge, **sans modèle** : cela mesure la mécanique, pas la compréhension d'un écran. Le glissement coûterait 15 fois plus. Le corbeau montre où Tenjin agit, donc la souris n'a pas besoin de glisser pour être suivie.
+
+Avant chaque clic : vérifier que le point appartient à la bonne fenêtre et que l'utilisateur n'a pas bougé la souris. Après : la souris revient où elle était. Si l'utilisateur travaille, utiliser le clic en arrière-plan, qui ne touche pas à la souris.
+
+**Segmenter seulement ce qui change.** Comparer un pixel sur quatre prend 0,45 ms au lieu de 41 ms et trouve la même zone, à 4 pixels près. Un détail plus fin que 4 pixels peut être manqué.
+
+**Le petit modèle de visée à essayer d'abord :** [Dexter-1](https://huggingface.co/SteelmanLabs/Dexter-1-0.8B), 0,8 milliard de paramètres, Apache-2.0, sorti le 10 décembre 2026. Il lit l'écran en vidéo et renvoie une position et un geste toutes les 133 ms environ sur une carte de classe 4090 (*auteurs*), et son dépôt contient un adaptateur Windows. Sa base, [Holo-3.1-0.8B](https://huggingface.co/Hcompany/Holo-3.1-0.8B), est aussi en Apache-2.0. **Ni l'un ni l'autre n'a encore été essayé ici.** Sans carte graphique, Tenjin doit marcher sans lui.
 
 ## L'échelle de vitesse
 
@@ -65,7 +105,7 @@ On choisit le niveau 2 ou 3 quand une fenêtre visible donne moins de 10 éléme
 - la frappe en arrière-plan est refusée : Tenjin prend le focus environ 0,1 s, écrit, puis le rend ;
 - une fenêtre Chromium **entièrement recouverte cesse de se dessiner**. Tenjin doit détecter la capture vide et demander de la découvrir, ou relancer l'appli avec l'option adaptée, avec l'accord de l'utilisateur.
 
-**Segmentation dans le temps.** Entre deux images, seules les tuiles modifiées sont relues. Dans notre essai : 14 tuiles sur 2 040. Comparer deux images 1080p prend encore 40 à 60 ms, à réduire en comparant une version plus petite.
+**Segmentation dans le temps.** Entre deux images, seule la zone modifiée est relue. Voir plus haut.
 
 ## Reconnaître un élément
 
@@ -143,13 +183,14 @@ Tout reste sur la machine, sauf ce que l'agent reçoit : avec Claude ou ChatGPT,
 
 ## Étapes
 
-1. **Recettes** sur le Bloc-notes et l'Explorateur : apprendre d'une exécution, rejouer, refuser.
-2. **Applis aveugles** : recette par image de bout en bout dans la fenêtre jetable, puis dans Discord sur un salon privé, avec l'accord de l'utilisateur.
-3. **Gardes** 1 et 4 avec la vraie fenêtre d'accord.
-4. **Corbeau.**
-5. **Mesure** sur 20 tâches réelles : temps, réussite, questions posées, clics dangereux.
+1. **Voir et viser** : capture, zone changée, trois méthodes de visée, clic téléporté, gardes 3 et 4. Essai de Dexter-1 sur les icônes.
+2. **Recettes** sur le Bloc-notes et l'Explorateur : apprendre d'une exécution, rejouer, refuser.
+3. **Applis aveugles** : recette par image de bout en bout dans la fenêtre jetable, puis dans Discord sur un salon privé, avec l'accord de l'utilisateur.
+4. **Gardes** 1 et 4 avec la vraie fenêtre d'accord.
+5. **Corbeau.**
+6. **Mesure** sur 20 tâches réelles : temps, réussite, questions posées, clics dangereux.
 
-Chaque étape doit marcher avant la suivante. On s'arrête pour revoir le plan si l'étape 2 échoue.
+Chaque étape doit marcher avant la suivante. On s'arrête pour revoir le plan si l'étape 3 échoue.
 
 ## Risques
 

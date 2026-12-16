@@ -72,7 +72,31 @@ Fenêtre Chrome jetable : une seule image dessinée, accessibilité coupée. Le 
 
 Discord et Steam n'ont pas été touchés : qu'ils réagissent pareil est probable, pas vérifié.
 
-## 6. Ce qui n'a pas marché
+## 6. Réflexe : voir, téléporter la souris, cliquer
+
+Une fenêtre de test allume un carré rouge à la fois sur une grille de 16 par 16. Le temps va de l'allumage au clic reçu par la fenêtre. Aucun modèle.
+
+| Clic | Médiane | Cibles en 6 s | Ratées |
+|---|---|---|---|
+| Souris téléportée (2 essais) | **18 ms** | 288 et 269 | 0 |
+| Souris glissée en un quart de seconde | 278 ms | 21 | 0 |
+
+Détection : 1 à 2 ms par image. Un troisième essai, par messages envoyés à la fenêtre sans bouger la souris, n'a donné qu'un clic ; cette fenêtre de test en est peut-être la cause, puisque la même idée marche dans Chrome (partie 5). Non concluant.
+
+Le script s'arrête si la souris n'est plus où il l'a laissée, et ne clique jamais hors de sa fenêtre.
+
+## 7. Viser en lisant le texte
+
+263 cibles sur 5 pages : une phrase, une seule bonne réponse.
+
+| | Juste | Refusé | Faux |
+|---|---|---|---|
+| Texte (231) | **67 %** | 31 % | 3 % |
+| Icônes (31) | 3 % | 94 % | 3 % |
+
+Lire tout l'écran : 128 ms, une fois. Trouver une étiquette ensuite : 6 ms. Voir ce qui a changé entre deux images : 0,45 ms en regardant un pixel sur quatre, contre 7,6 ms avec tous les pixels.
+
+## 8. Ce qui n'a pas marché
 
 `multilingual-e5-small`, petit modèle de texte, 3 ms par demande :
 
@@ -97,6 +121,8 @@ python anchors.py --shoot
 python realapps.py CHEMIN/cua-driver.exe
 python ident.py CHEMIN/cua-driver.exe
 python aveugle.py CHEMIN/cua-driver.exe --visible
+python reflexe.py teleport glide   # bouge la souris environ 15 s ; demande windows-capture
+python cibles.py && python lire.py
 ```
 
 Le détecteur demande en plus `rfdetr`, PyTorch et le fichier [UI-DETR-1](https://huggingface.co/racineai/UI-DETR-1) (MIT). `detecteur.py` le charge sans exécuter le code qu'un tel fichier peut contenir.
