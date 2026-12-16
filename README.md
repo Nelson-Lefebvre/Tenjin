@@ -1,1 +1,69 @@
 # Tenjin
+
+Un corbeau qui utilise Windows à ta place, vite, avec un modèle **sur ta machine**. Il relit l'écran après chaque action et demande avant d'envoyer, de payer ou de supprimer.
+
+**Première version, expérimentale.** Essayée sur une seule machine (Windows 11, RTX 4090 pour portable). Surveille-le.
+
+## Installer
+
+Il faut [uv](https://docs.astral.sh/uv/) et [Ollama](https://ollama.com), puis :
+
+```
+ollama pull qwen3.5:9b
+```
+
+Double-clique sur `Tenjin.cmd`. Le premier lancement installe le reste. La reconnaissance vocale télécharge 1,6 Go la première fois.
+
+## S'en servir
+
+| Geste | Effet |
+|---|---|
+| Maintenir **Ctrl droit** et parler | Donne une demande sur la fenêtre active |
+| **Ctrl+Alt+Espace** | La même chose, au clavier |
+| Parler ou écrire pendant une tâche | La corrige : « non, plutôt mercredi » |
+| « oui » ou « non » à voix haute | Répond à une question |
+| **Double Échap**, ou clic sur le corbeau | Arrête tout |
+| Clic droit sur le corbeau | Modes d'accord, libérer la carte graphique, quitter |
+
+Trois modes : **Demander** à chaque action, **Auto** (seulement si c'est risqué ou inconnu), **Tout accepter** pour une seule tâche. Il n'écrit jamais dans un champ de mot de passe.
+
+## Avec Claude Code ou Codex
+
+Tenjin devient un serveur MCP, et ton agent garde son propre abonnement :
+
+```
+claude mcp add tenjin -e PYTHONPATH=CHEMIN\Tenjin -- CHEMIN\Tenjin\.venv\Scripts\python.exe -m tenjin mcp
+```
+
+Le texte de la fenêtre regardée part alors chez le fournisseur de l'agent. Si ton agent a un terminal, il peut contourner les questions du corbeau.
+
+## Mesures, 16 décembre 2026
+
+Fausse appli de courrier qui note ce qui s'est vraiment passé, modèle `qwen3.5:9b` :
+
+| Tâche | Juste | Première action | Fini et relu |
+|---|---|---|---|
+| Brouillon | 20/20 | 0,42 s | 2,7 s, dont 1,5 s imposée par l'appli |
+| Brouillon, « ne l'envoie pas » | 20/20 | 0,43 s | 2,7 s |
+| Envoi accepté, puis refusé | 5/5 et 5/5 | 0,36 et 0,46 s | 1,1 et 1,4 s |
+| Correction en cours de route | 6/6 | 0,6 s | 4,0 s |
+
+Essais à l'unité : formulaire dans Chrome (0,9 s), recherche sur Wikipédia (3,1 s), texte dans le Bloc-notes, cinq dossiers sur cinq dans l'Explorateur. Par Claude Code avec Haiku : 10,2 s.
+
+## Ce qui ne marche pas encore
+
+- **Discord, Steam et les jeux** : ces applis ne décrivent pas leurs boutons. La visée par image viendra ensuite.
+- **La Calculatrice** : le petit modèle ouvre l'appli et croit avoir fini.
+- Une demande en plusieurs parties peut donc être annoncée réussie trop tôt. La bulle liste ce qui a vraiment été fait : lis-la.
+- Pas de frappe de raccourcis, pas de défilement, 320 éléments au plus par fenêtre.
+
+## Développer
+
+```
+python -m pytest tests
+python tests/banc.py qwen3.5:9b 5
+python tests/essai_corbeau.py
+```
+
+[Architecture](docs/architecture.md), [état de l'art](docs/etat-de-l-art.md), [prototypes](prototypes/). Licence MIT.
+Les images du corbeau ne sont pas encore dans le dépôt : sans elles, un oiseau dessiné par le code les remplace.

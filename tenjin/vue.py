@@ -1,6 +1,5 @@
 """Lire une fenêtre Windows et agir dedans par l'accessibilité, sans lui prendre le focus."""
 import ctypes
-import itertools
 import time
 from ctypes import wintypes
 from dataclasses import dataclass, field
@@ -25,15 +24,14 @@ PROPS = (
     U.UIA_ValueIsReadOnlyPropertyId, U.UIA_ToggleToggleStatePropertyId, U.UIA_SelectionItemIsSelectedPropertyId,
     U.UIA_IsValuePatternAvailablePropertyId, U.UIA_HasKeyboardFocusPropertyId,
 )
-# Des lettres, jamais des nombres : « ouvre le dossier 12 » faisait cliquer l'élément 12.
-REPERES = ["".join(p) for p in itertools.product("bcdfghjkmpqrstvwxz", repeat=2)]
+MAXI = 320  # shortcut: les éléments au-delà sont ignorés, à paginer quand une vraie page en manquera
 
 
 @dataclass
 class Element:
-    repere: str
     role: str
     nom: str
+    rang: int  # 1, ou 2, 3… pour le même nom et le même rôle plus bas dans la fenêtre
     ident: str
     valeur: str
     rect: tuple
@@ -59,8 +57,8 @@ def _uia():
 class Fenetre:
     """Une fenêtre, utilisée depuis un seul fil d'exécution."""
 
-    def __init__(self, hwnd, maxi=len(REPERES)):
-        self.hwnd, self.maxi, self.uia = hwnd, maxi, _uia()
+    def __init__(self, hwnd):
+        self.hwnd, self.uia = hwnd, _uia()
         self.cache = self.uia.CreateCacheRequest()
         for p in PROPS:
             self.cache.AddProperty(p)
@@ -82,30 +80,49 @@ class Fenetre:
             trouves = self.uia.ElementFromHandle(self.hwnd).FindAllBuildCache(U.TreeScope_Descendants, self.cond, self.cache)
         except comtypes.COMError as e:
             raise Refus("La fenêtre s'est fermée ou ne répond pas.") from e
-        els, textes, reperes = [], [], iter(REPERES[: self.maxi])
+        els, textes, rangs = [], [], {}
         for i in range(trouves.Length):
-            b = trouves.GetElement(i)
-            role, nom = ROLES.get(b.CachedControlType), " ".join((b.CachedName or "").split())
-            if role == "texte":
-                if nom and nom not in textes:
-                    textes.append(nom)
-                continue
-            v = lambda p: b.GetCachedPropertyValue(p)  # noqa: B023, E731
-            if role == "champ" and not v(U.UIA_IsValuePatternAvailablePropertyId):
-                continue
-            if role == "champ" and v(U.UIA_ValueIsReadOnlyPropertyId):
-                continue
-            ident, r = b.CachedAutomationId or "", b.CachedBoundingRectangle
-            if not (nom or ident) or r.right <= r.left:
-                continue
-            secret = bool(b.CachedIsPassword)
-            valeur = "" if secret or role not in ("champ", "liste") else str(v(U.UIA_ValueValuePropertyId) or "")
-            coche = v(U.UIA_ToggleToggleStatePropertyId) == 1 if role == "case" else v(U.UIA_SelectionItemIsSelectedPropertyId) is True if role in ("option", "onglet", "ligne", "dossier") else None
-            rep = next(reperes, None)
-            if rep is None:
+            if len(els) == MAXI:
                 break
-            els.append(Element(rep, role, nom, ident, valeur, (r.left, r.top, r.right, r.bottom), bool(b.CachedIsEnabled), secret, coche, b))
+            try:
+                self._ranger(trouves.GetElement(i), els, textes, rangs)
+            except comtypes.COMError:
+                continue  # l'élément a disparu pendant la lecture
         return els, textes
+
+    def lire_eveillee(self, maxi=3.0):
+        """Chrome et les applis Electron ne décrivent leur page qu'après un premier regard : insister un peu."""
+        fin = time.perf_counter() + maxi
+        while True:
+            els, textes = self.lire()
+            b = ctypes.create_unicode_buffer(64)
+            user32.GetClassNameW(self.hwnd, b, 64)
+            if len(els) >= 10 or not b.value.startswith("Chrome_WidgetWin") or time.perf_counter() > fin:
+                return els, textes
+            time.sleep(0.15)
+
+    def _ranger(self, b, els, textes, rangs):
+        role, nom = ROLES.get(b.CachedControlType), " ".join((b.CachedName or "").split())
+        if role == "texte":
+            if nom and nom not in textes:
+                textes.append(nom)
+            return
+        v = lambda p: b.GetCachedPropertyValue(p)  # noqa: B023, E731
+        if role == "champ" and not v(U.UIA_IsValuePatternAvailablePropertyId):
+            return
+        if role == "champ" and v(U.UIA_ValueIsReadOnlyPropertyId):
+            return
+        ident, r = b.CachedAutomationId or "", b.CachedBoundingRectangle
+        if not (nom or ident) or r.right <= r.left:
+            return
+        secret = bool(b.CachedIsPassword)
+        valeur = "" if secret or role not in ("champ", "liste") else str(v(U.UIA_ValueValuePropertyId) or "")
+        coche = v(U.UIA_ToggleToggleStatePropertyId) == 1 if role == "case" else v(U.UIA_SelectionItemIsSelectedPropertyId) is True if role in ("option", "onglet", "ligne", "dossier") else None
+        if role == "champ" and ident.startswith("System."):
+            return  # colonnes de l'Explorateur : le nom du fichier, déjà donné par sa ligne
+        nom = nom or ident
+        rangs[role, nom] = rang = rangs.get((role, nom), 0) + 1
+        els.append(Element(role, nom, rang, ident, valeur, (r.left, r.top, r.right, r.bottom), bool(b.CachedIsEnabled), secret, coche, b))
 
     def _motif(self, el, ident, interface):
         try:

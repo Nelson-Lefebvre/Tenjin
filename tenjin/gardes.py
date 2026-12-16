@@ -42,10 +42,10 @@ def danger(role, nom):
 
 
 def nomme(demande, nom):
-    """L'utilisateur a-t-il cité ce bouton ? Tous ses mots de plus de deux lettres sont dans la demande."""
+    """L'utilisateur a-t-il cité ce bouton ? Chaque mot de plus de deux lettres est dans la demande, à la terminaison près."""
     mots = [m for m in re.findall(r"\w+", simple(nom)) if len(m) > 2]
-    dits = set(re.findall(r"\w+", simple(demande)))
-    return bool(mots) and all(m in dits for m in mots)
+    dits = {d[:5] for d in re.findall(r"\w+", simple(demande))}  # « valide » cite « Valider »
+    return bool(mots) and all(m[:5] in dits for m in mots)
 
 
 def doit_demander(mode, risque):

@@ -309,7 +309,7 @@ class Corbeau:
         def preparer():
             try:
                 f = vue.Fenetre(hwnd)
-                self.cerveau.prechauffer(decrire(f.titre, *f.lire()))
+                self.cerveau.prechauffer(decrire(f.titre, *f.lire_eveillee()))
             except (vue.Refus, CerveauAbsent):
                 pass  # l'erreur sera dite au moment de la demande
 
@@ -353,11 +353,16 @@ class Corbeau:
         s.geometry(f"+{int(max(g, min(self.pos[0], d - s.winfo_width())))}+{int(max(h, self.pos[1] - s.winfo_height() - 8))}")
         c.bind("<Return>", lambda _: (t := c.get().strip(), self.fermer_saisie(), self.demande(t)))
         c.bind("<Escape>", lambda _: self.fermer_saisie())
-        s.bind("<FocusOut>", lambda _: self.fermer_saisie(False))
+        s.bind("<FocusOut>", lambda _: s.after(150, lambda: self._saisie_quittee(s)))
         s.update_idletasks()
         vue.premier_plan(user32.GetAncestor(s.winfo_id(), 2))
         c.focus_force()
         self.montrer("ecoute")
+
+    def _saisie_quittee(self, s):
+        """Tk annonce aussi une perte de focus quand il passe de la fenêtre à son champ : regarder qui est vraiment devant."""
+        if self.saisie is s and user32.GetForegroundWindow() != user32.GetAncestor(s.winfo_id(), 2):
+            self.fermer_saisie(False)
 
     def fermer_saisie(self, rendre=True):
         s, self.saisie = self.saisie, None

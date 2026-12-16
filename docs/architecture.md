@@ -1,6 +1,6 @@
 # Architecture de Tenjin
 
-**Statut : proposition du 16 décembre 2026, à approuver avant d'écrire le produit.** Chiffres tirés de nos [prototypes](../prototypes/) sauf mention contraire. Contexte : [état de l'art](etat-de-l-art.md).
+**Statut : étape 1 codée le 16 décembre 2026, le reste est une proposition.** Chiffres tirés de nos [prototypes](../prototypes/) sauf mention contraire. Contexte : [état de l'art](etat-de-l-art.md).
 
 ## But
 
@@ -58,7 +58,7 @@ Trois règles en découlent :
 
 - **Pas d'image quand l'appli donne sa liste de boutons.** Une image entière coûte 1 s.
 - **Réponse en lignes simples, pas en JSON** : plan entier 5 fois plus rapide avec qwen, 1,4 fois avec gpt-oss, et plus juste.
-- **Les repères d'éléments sont des lettres, pas des nombres** : « ouvre le dossier 12 » faisait cliquer l'élément 12.
+- **Le modèle nomme l'élément, le code le retrouve.** Avec des numéros, « ouvre le dossier 12 » cliquait l'élément 12. Avec des repères de deux lettres, le petit modèle prenait le voisin : 0 dossier sur 5. En recopiant le nom : 5 sur 5.
 
 ## Accord : trois modes, au choix
 
@@ -118,8 +118,8 @@ Du plus sûr au plus flou : ce qu'il écrit, le texte sélectionné, la fenêtre
 |     |            Vue de l'écran : arbre > image apprise > contours  |
 +-----|---------------|-----------------------------------------------+
       |               v
-  Claude Code     Cua Driver 0.76.3  ---->  applis Windows
-  ou Ollama       (processus séparé)
+  Claude Code     Accessibilité de Windows  ---->  applis
+  ou Ollama       
   (tâche nouvelle seulement)
 ```
 
@@ -260,7 +260,7 @@ Le cerveau se choisit dans les réglages : **local** ou **Claude Code par MCP**.
 
 ## Brancher l'agent
 
-Quatre outils, pas soixante-trois : `regarder`, `agir`, `recettes`, `lancer`. Petit vocabulaire, donc utilisable par un modèle local.
+Deux outils aujourd'hui, `regarder` et `agir` ; `recettes` viendra avec l'étape 2. Petit vocabulaire, donc utilisable par un modèle local.
 
 Claude Code est lancé avec `--tools ""` et une configuration MCP limitée à Tenjin. Vérifié : il ne voit que nos outils, donc ni terminal ni fichiers pour contourner les gardes. **Si l'utilisateur branche Tenjin dans un agent qui garde son terminal, cette protection disparaît** ; la documentation devra le dire.
 
@@ -288,7 +288,7 @@ Les réponses s'affichent à côté de l'élément concerné.
 |---|---|
 | **Python** | Tout est déjà prouvé avec. Le temps part dans l'appli et le modèle, pas dans le langage |
 | **OpenCV et OCR de Windows** | Pas de carte graphique, pas de modèle à télécharger |
-| **Cua Driver 0.76.3**, processus séparé | Épinglé, vérifié par somme SHA-256, télémétrie coupée |
+| **Accessibilité de Windows en direct**, sans Cua Driver | Un appel lit toute la fenêtre. Ni programme à installer, ni télémétrie |
 | **Fichiers JSON locaux** pour les recettes | Lisibles, modifiables, sans base de données |
 
 **Écarté après mesure :** le détecteur neuronal UI-DETR-1 (57 % contre 76 % pour les contours, et plus de 4 Go à installer), le petit modèle de texte (10 sur 20). Le détecteur reste une option pour les icônes, où il est un peu meilleur (61 % contre 56 %).
@@ -315,5 +315,4 @@ Chaque étape doit marcher avant la suivante. Objectif de l'étape 1 : 20 brouil
 - La frappe au premier plan prend le focus : si l'utilisateur tape à ce moment, une lettre peut partir au mauvais endroit. À protéger par la garde 4.
 - L'image apprise casse au changement de zoom (2 % retrouvés) et souvent en mode sombre (59 %) : il faut réapprendre.
 - Une instruction piégée dans une fenêtre peut toujours tromper le modèle. Les gardes limitent les dégâts, elles ne l'empêchent pas.
-- Cua Driver change vite.
 - La recherche de documents dépend de l'index de Windows : un dossier non indexé reste invisible.
