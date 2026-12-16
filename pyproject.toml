@@ -1,0 +1,16 @@
+[project]
+name = "tenjin"
+version = "0.1.0"
+description = "Agent de bureau open source pour Windows : un corbeau qui agit vite et vérifie ce qu'il fait."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = ["comtypes>=1.4", "pillow>=11"]
+
+[project.optional-dependencies]
+voix = ["faster-whisper>=1.1", "sounddevice>=0.5", "nvidia-cublas-cu12", "nvidia-cudnn-cu12==9.*"]
+
+[tool.setuptools]
+packages = ["tenjin"]
+
+[tool.uv.workspace]

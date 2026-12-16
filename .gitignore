@@ -11,3 +11,9 @@ holo*.json
 dexter.json
 Holo-3.1-0.8B/
 Dexter-1-0.8B/
+.venv/
+tenjin/poses/
+tests/*.json
+*.egg-info/
+build/
+tests/FauxCourrier.exe
